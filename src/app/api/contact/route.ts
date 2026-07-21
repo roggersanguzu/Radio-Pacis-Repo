@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { connectDatabase, isDatabaseConfigured } from "@/lib/mongodb";
+import { Inquiry } from "@/models/Inquiry";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,7 +15,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Please complete all required fields with valid information." }, { status: 400 });
     }
     const reference = `RP-${Date.now().toString(36).toUpperCase()}-${topic.slice(0, 3).toUpperCase()}`;
-    // Production hand-off point: deliver the validated payload to the station's approved email/CRM provider.
+    if (isDatabaseConfigured()) {
+      await connectDatabase();
+      await Inquiry.create({ reference, name, email, phone: String(body.phone || "").trim(), topic, message });
+    }
     return NextResponse.json({ ok: true, reference }, { status: 202 });
   } catch {
     return NextResponse.json({ error: "The request could not be read." }, { status: 400 });

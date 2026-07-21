@@ -25,3 +25,9 @@ export async function getPublishedContent(type: string) {
   try { await connectDatabase(); return JSON.parse(JSON.stringify(await Content.find({ type, status: "published" }).sort({ featured: -1, publishedAt: -1, createdAt: -1 }).lean())); }
   catch { return []; }
 }
+
+export async function getPublishedContentBySlug(slug: string) {
+  if (!isDatabaseConfigured()) return null;
+  try { await connectDatabase(); return JSON.parse(JSON.stringify(await Content.findOne({ slug, status: "published" }).lean())); }
+  catch { return null; }
+}

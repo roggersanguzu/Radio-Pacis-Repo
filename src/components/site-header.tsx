@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { navigation, officialLogo } from "@/data/site";
+import { navigation } from "@/data/site";
 import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 import type { defaultSettings } from "@/lib/content";
@@ -31,8 +31,8 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
       <div className="nav-shell">
         <div className="container nav-inner">
           <Link className="brand" href="/" aria-label="Radio Pacis home">
-            {/* The official station logo is served from Radio Pacis's public media library. */}
-            <Image src={officialLogo} alt="Radio Pacis" width={172} height={64} priority />
+            <Image className="brand-badge" src="/brand/radio-pacis-favicon.png" alt="" width={58} height={58} priority />
+            <span className="brand-wordmark"><strong><b>radio</b> Pacis</strong><small>Peace of Christ for all</small></span>
           </Link>
 
           <nav className="desktop-nav" aria-label="Primary navigation">

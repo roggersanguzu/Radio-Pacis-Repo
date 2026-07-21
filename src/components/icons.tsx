@@ -89,3 +89,9 @@ export const MailIcon = (props: IconProps) => (
     <path d="m3 7 9 6 9-6" />
   </IconBase>
 );
+export const MessageCircleIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M21 11.5a8.3 8.3 0 0 1-9 8.3 9.4 9.4 0 0 1-3.8-.9L3 21l1.8-5A8.4 8.4 0 1 1 21 11.5Z" />
+    <path d="M8.7 8.4c.2 3 2 4.8 5 5.4" />
+  </IconBase>
+);

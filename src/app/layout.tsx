@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { SiteChrome } from "@/components/site-chrome";
+import { ContentFrame } from "@/components/content-frame";
 import { getSiteSettings } from "@/lib/content";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.radiopacis.org"),
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_UG",
     images: [
-      "/brand/radio-pacis-3d.png",
+      "/brand/radio-pacis-3d.webp",
     ],
   },
 };
@@ -63,8 +66,8 @@ export default async function RootLayout({
           Skip to content
         </a>
         <SiteChrome settings={settings} position="header" />
-        <main id="main-content">{children}</main>
-        <SiteChrome settings={settings} position="footer" />
+        <ContentFrame>{children}</ContentFrame>
+        <SiteChrome settings={settings} position="footer" whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256393273491"} />
       </body>
     </html>
   );

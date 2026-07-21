@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
 import { newsItems, programmes, stations } from "@/data/site";
-import { getSiteSettings } from "@/lib/content";
+import { getPublishedContent, getSiteSettings } from "@/lib/content";
 
 function HeroLine({ text }: { text: string }) {
   const lastSpace = text.lastIndexOf(" ");
@@ -11,7 +11,9 @@ function HeroLine({ text }: { text: string }) {
 }
 
 export default async function Home() {
-  const settings = await getSiteSettings();
+  const [settings, dynamicNews, dynamicProgrammes] = await Promise.all([getSiteSettings(), getPublishedContent("news"), getPublishedContent("programme")]);
+  const latestNews: { title: string; category: string; excerpt: string; date: string }[] = dynamicNews.length ? dynamicNews.slice(0, 3).map((item: { title: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }) => ({ title: item.title, category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) })) : newsItems;
+  const featuredShows: { title: string; category: string; station: string; time: string; image: string }[] = dynamicProgrammes.length ? dynamicProgrammes.slice(0, 4).map((item: { title: string; category?: string; image?: string; metadata?: { station?: string; time?: string } }) => ({ title: item.title, category: item.category || "Programme", station: item.metadata?.station || "Radio Pacis", time: item.metadata?.time || "View schedule", image: item.image || "/brand/radio-pacis-favicon.png" })) : programmes.slice(0, 4);
   return (
     <>
       <section className="hero">
@@ -123,7 +125,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="news-grid">
-            {newsItems.map((item, index) => (
+            {latestNews.map((item, index) => (
               <article
                 className={`news-card ${index === 0 ? "featured" : ""}`}
                 key={item.title}
@@ -236,7 +238,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="shows-grid">
-            {programmes.slice(0, 4).map((show) => (
+            {featuredShows.map((show) => (
               <article className="show-card" key={show.title}>
                 <div className="show-image">
                   <Image

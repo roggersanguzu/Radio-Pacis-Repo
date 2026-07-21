@@ -1,4 +1,4 @@
-export const officialLogo = "/brand/radio-pacis-3d.png";
+export const officialLogo = "/brand/radio-pacis-3d.webp";
 
 export const originalLogo = "/brand/radio-pacis-original.jpg";
 
@@ -25,9 +25,9 @@ export const stations: Station[] = [
   },
   {
     frequency: "94.5 FM",
-    location: "Arua",
+    location: "Nebbi",
     show: "Evening Drive",
-    tagline: "Ma'di, Alur & English",
+    tagline: "Alur & English from Nebbi",
     accent: "#ef8e2f",
     stream: "https://radiopacisuganda2-radiopacisugand2.radioca.st/stream",
   },

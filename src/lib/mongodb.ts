@@ -14,7 +14,7 @@ export function isDatabaseConfigured() {
 export async function connectDatabase() {
   if (!isDatabaseConfigured()) throw new Error("MongoDB is not configured. Add a valid MONGODB_URI to .env.");
   if (cache.connection) return cache.connection;
-  if (!cache.promise) cache.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false });
+  if (!cache.promise) cache.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false, dbName: process.env.MONGODB_DB_NAME || "radio_pacis" });
   try {
     cache.connection = await cache.promise;
   } catch (error) {
