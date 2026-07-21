@@ -2,7 +2,7 @@ import { connectDatabase, isDatabaseConfigured } from "./mongodb";
 import { Content } from "@/models/Content";
 import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
-import { stations as fallbackStations } from "@/data/site";
+import { stations as fallbackStations, type Station } from "@/data/site";
 
 export const defaultSettings = {
   heroEyebrow: "Live from the heart of Northern Uganda",
@@ -41,8 +41,8 @@ export async function getPublishedContentBySlug(slug: string) {
   catch { return null; }
 }
 
-export async function getLiveStations() {
+export async function getLiveStations(): Promise<Station[]> {
   if (!isDatabaseConfigured()) return fallbackStations;
-  try { await connectDatabase(); const items = await RadioStation.find({ active: true }).sort({ sortOrder: 1 }).lean(); return items.length ? JSON.parse(JSON.stringify(items)) : fallbackStations; }
+  try { await connectDatabase(); const items = await RadioStation.find({ active: true }).sort({ sortOrder: 1 }).lean(); return items.length ? JSON.parse(JSON.stringify(items)) as Station[] : fallbackStations; }
   catch { return fallbackStations; }
 }
