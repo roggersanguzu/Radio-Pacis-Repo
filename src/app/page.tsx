@@ -12,7 +12,12 @@ function HeroLine({ text }: { text: string }) {
 
 export default async function Home() {
   const [settings, stations, dynamicNews, dynamicProgrammes] = await Promise.all([getSiteSettings(), getLiveStations(), getPublishedContent("news", 3), getPublishedContent("programme", 4)]);
-  const latestNews: { title: string; category: string; excerpt: string; date: string }[] = dynamicNews.length ? dynamicNews.slice(0, 3).map((item: { title: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }) => ({ title: item.title, category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) })) : newsItems;
+  const fallbackNewsImages = [
+    "https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio.jpg",
+    "https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio-1600x1067.jpg",
+    "/brand/radio-pacis-3d.webp",
+  ];
+  const latestNews: { title: string; category: string; excerpt: string; date: string; slug?: string; image?: string }[] = dynamicNews.length ? dynamicNews.slice(0, 3).map((item: { title: string; slug?: string; image?: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }, index: number) => ({ title: item.title, slug: item.slug, image: item.image || fallbackNewsImages[index], category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) })) : newsItems.map((item, index) => ({ ...item, image: fallbackNewsImages[index] }));
   const featuredShows: { title: string; category: string; station: string; time: string; image: string }[] = dynamicProgrammes.length ? dynamicProgrammes.slice(0, 4).map((item: { title: string; category?: string; image?: string; metadata?: { station?: string; time?: string } }) => ({ title: item.title, category: item.category || "Programme", station: item.metadata?.station || "Radio Pacis", time: item.metadata?.time || "View schedule", image: item.image || "/brand/radio-pacis-favicon.png" })) : programmes.slice(0, 4);
   return (
     <>
@@ -131,6 +136,8 @@ export default async function Home() {
                 key={item.title}
               >
                 <div className={`news-visual news-visual-${index + 1}`}>
+                  {item.image && <Image src={item.image} alt="" fill sizes={index === 0 ? "(max-width: 900px) 100vw, 42vw" : "(max-width: 900px) 100vw, 27vw"} />}
+                  <div className="card-image-shade" />
                   <span>{item.category}</span>
                   <div className="news-signal">
                     <i />
@@ -145,12 +152,12 @@ export default async function Home() {
                     <span>4 min read</span>
                   </div>
                   <h3>
-                    <Link href="/news">{item.title}</Link>
+                    <Link href={item.slug ? `/news/${item.slug}` : "/news"}>{item.title}</Link>
                   </h3>
                   <p>{item.excerpt}</p>
                   <Link
                     className="card-arrow"
-                    href="/news"
+                    href={item.slug ? `/news/${item.slug}` : "/news"}
                     aria-label={`Read ${item.title}`}
                   >
                     <ArrowRight />

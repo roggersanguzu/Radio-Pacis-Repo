@@ -276,7 +276,7 @@ if (!skipMedia) {
         contexts: [...entry.contexts],
         migratedAt: new Date(),
       },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
   }
   async function worker() {
