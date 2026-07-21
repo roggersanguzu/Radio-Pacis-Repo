@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { StaffDirectory, type StaffMember } from "@/components/staff-directory";
+import { getPublishedContent } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Our Staff" };
-const leaders = [
-  ["CI", "Msgr. Charles Idraku", "Director", "Provides leadership across all Radio Pacis frequencies."],
-  ["FT", "Fr. Tonino Pasolini", "Founder", "Comboni missionary and first Director of Radio Pacis."],
-  ["SM", "Ms. Sherry Meyer", "Leadership Consultant", "Co-founder, board member and a frequent voice on Radio Pacis."],
-  ["AV", "Mr. Alicema Victor", "Chief Financial Officer", "Leads financial stewardship for the Media Centre and radio network."],
-  ["AG", "Mr. Apamaku Gaetano", "Station Manager", "Coordinates operations across the Radio Pacis frequencies."],
-  ["NW", "Mr. Nyamua Walter", "IT Administrator", "Leads technology systems across every Radio Pacis location."],
-  ["EB", "Mr. Enze Benon", "Programmes Manager", "Guides the programmes and presenters listeners hear each day."],
-  ["ES", "Mr. Enguma Samson", "Chief Technician", "Keeps the network broadcasting reliably across Northern Uganda."],
+const fallback: StaffMember[] = [
+  { id: "charles", name: "Msgr. Charles Idraku", role: "Director", bio: "Provides leadership across all Radio Pacis frequencies." },
+  { id: "tonino", name: "Fr. Tonino Pasolini", role: "Founder", bio: "Comboni missionary and first Director of Radio Pacis." },
+  { id: "sherry", name: "Ms. Sherry Meyer", role: "Leadership Consultant", bio: "Co-founder, board member and a frequent voice on Radio Pacis." },
+  { id: "victor", name: "Mr. Alicema Victor", role: "Chief Financial Officer", bio: "Leads financial stewardship for the Media Centre and radio network." },
 ];
-export default function StaffPage() { return <><PageHero eyebrow="Our people" title="The voices behind the voice." description="Journalists, presenters, technicians and leaders united by a commitment to community service." /><section className="content-section" id="leadership"><div className="container"><div className="content-heading"><span className="eyebrow">Leadership & team</span><h2>People with purpose.</h2><p>Our strength comes from diverse experience, local knowledge and a shared belief in radio’s power to serve.</p></div><div className="staff-grid">{leaders.map(([initials,name,role,bio]) => <article className="staff-card" key={name}><div className="staff-avatar">{initials}</div><div><span>{role}</span><h2>{name}</h2><p>{bio}</p></div></article>)}</div></div></section><section className="team-cta" id="on-air"><div className="container"><div><span className="eyebrow light">Grow with us</span><h2>Your voice could be next.</h2><p>Discover careers, internships and the candidate-mentor pathway at Radio Pacis.</p></div><a className="button button-light" href="/careers">View opportunities</a></div></section></>; }
+
+export default async function StaffPage() {
+  const dynamic = await getPublishedContent("staff");
+  const members: StaffMember[] = dynamic.length ? dynamic.map((item: { _id: string; title: string; category?: string; excerpt?: string; body?: string; image?: string }) => ({ id: item._id, name: item.title, role: item.category && item.category !== "General" ? item.category : "Radio Pacis Team", bio: item.excerpt || item.body?.slice(0, 210) || "Serving listeners across the Radio Pacis network.", image: item.image })) : fallback;
+  return <><PageHero eyebrow="Our people" title="The voices behind the voice." description="Journalists, presenters, technicians and leaders united by a commitment to community service." /><section className="content-section" id="leadership"><div className="container"><div className="content-heading"><span className="eyebrow">Leadership & team</span><h2>People with purpose.</h2><p>Our strength comes from diverse experience, local knowledge and a shared belief in radio’s power to serve.</p></div><StaffDirectory members={members} /></div></section><section className="team-cta" id="on-air"><div className="container"><div><span className="eyebrow light">Grow with us</span><h2>Your voice could be next.</h2><p>Discover careers, internships and the candidate-mentor pathway at Radio Pacis.</p></div><a className="button button-light" href="/careers">View opportunities</a></div></section></>;
+}

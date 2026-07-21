@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteChrome } from "@/components/site-chrome";
 import { ContentFrame } from "@/components/content-frame";
-import { getSiteSettings } from "@/lib/content";
+import { getLiveStations, getSiteSettings } from "@/lib/content";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getSiteSettings();
+  const [settings, stations] = await Promise.all([getSiteSettings(), getLiveStations()]);
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
@@ -65,9 +65,9 @@ export default async function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <SiteChrome settings={settings} position="header" />
+        <SiteChrome settings={settings} stations={stations} position="header" />
         <ContentFrame>{children}</ContentFrame>
-        <SiteChrome settings={settings} position="footer" whatsappNumber={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256393273491"} />
+        <SiteChrome settings={settings} stations={stations} position="footer" whatsappNumber={settings.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256393273491"} />
       </body>
     </html>
   );

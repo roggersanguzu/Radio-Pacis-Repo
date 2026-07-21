@@ -7,7 +7,21 @@ function slugify(value: string) { return value.toLowerCase().trim().replace(/[^a
 
 export async function GET(request: Request) {
   const auth = await requireApiSession(); if (auth.response) return auth.response;
-  try { await connectDatabase(); const type = new URL(request.url).searchParams.get("type"); const filter = type ? { type } : {}; return NextResponse.json(await Content.find(filter).sort({ updatedAt: -1 }).lean()); }
+  try {
+    await connectDatabase();
+    const params = new URL(request.url).searchParams;
+    const page = Math.max(1, Number(params.get("page")) || 1);
+    const limit = Math.min(100, Math.max(10, Number(params.get("limit")) || 40));
+    const type = params.get("type");
+    const status = params.get("status");
+    const search = params.get("search")?.trim();
+    const filter: Record<string, unknown> = {};
+    if (type) filter.type = type;
+    if (status) filter.status = status;
+    if (search) filter.$or = [{ title: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } }, { excerpt: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } }];
+    const [items, total] = await Promise.all([Content.find(filter).sort({ updatedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Content.countDocuments(filter)]);
+    return NextResponse.json({ items, pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) } });
+  }
   catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to load content." }, { status: 503 }); }
 }
 

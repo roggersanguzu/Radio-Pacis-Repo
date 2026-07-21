@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { stations } from "@/data/site";
+import { stations, type Station } from "@/data/site";
 import { HeadphonesIcon, PauseIcon, PlayIcon, VolumeIcon } from "./icons";
 
 const STORAGE_KEY = "radio-pacis-player";
 
-export function PlayerBar() {
+export function PlayerBar({ initialStations = stations }: { initialStations?: Station[] }) {
+  const [stationList, setStationList] = useState(initialStations);
   const [stationIndex, setStationIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.8);
@@ -14,20 +15,26 @@ export function PlayerBar() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const hydratedRef = useRef(false);
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const station = stations[stationIndex] || stations[0];
+  const station = stationList[stationIndex] || stationList[0] || stations[0];
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/stations").then(response => response.ok ? response.json() : []).then(data => { if (active && Array.isArray(data) && data.length) setStationList(data); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const task = window.setTimeout(() => {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (Number.isInteger(saved?.stationIndex) && stations[saved.stationIndex]) setStationIndex(saved.stationIndex);
+        if (Number.isInteger(saved?.stationIndex) && initialStations[saved.stationIndex]) setStationIndex(saved.stationIndex);
         if (typeof saved?.volume === "number") setVolume(Math.max(0, Math.min(1, saved.volume)));
         if (saved?.playing) setResumePending(true);
       } catch { /* Ignore unavailable or malformed browser storage. */ }
       hydratedRef.current = true;
     }, 0);
     return () => window.clearTimeout(task);
-  }, []);
+  }, [initialStations]);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -81,7 +88,7 @@ export function PlayerBar() {
     <div className="container player-inner">
       <div className="player-now"><span className="player-art"><HeadphonesIcon /></span><span><small><i /> {resumePending ? "Ready to resume" : playing ? "Playing live" : "Live now"} · {station.location}</small><strong>{station.show}</strong></span></div>
       <button className={`player-play ${resumePending ? "resume" : ""}`} type="button" onClick={playing ? stopPlayback : startPlayback} aria-label={playing ? "Stop live radio" : resumePending ? "Resume live radio" : "Play live radio"}>{playing ? <PauseIcon /> : <PlayIcon />}</button>
-      <div className="station-switcher" role="group" aria-label="Choose a Radio Pacis frequency">{stations.map((item, index) => <button className={index === stationIndex ? "active" : ""} type="button" key={`${item.frequency}-${item.location}`} onClick={() => chooseStation(index)}><span>{item.frequency}</span><small>{item.location}</small></button>)}</div>
+      <div className="station-switcher" role="group" aria-label="Choose a Radio Pacis frequency">{stationList.map((item, index) => <button className={index === stationIndex ? "active" : ""} type="button" key={`${item.frequency}-${item.location}`} onClick={() => chooseStation(index)}><span>{item.frequency}</span><small>{item.location}</small></button>)}</div>
       <label className="volume-control"><VolumeIcon /><span className="sr-only">Volume</span><input type="range" min="0" max="1" step="0.05" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label>
     </div>
   </aside>;

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import type { SessionUser } from "@/lib/auth";
 
-const links = [["Overview","/admin","⌂"],["Content","/admin/content","◫"],["Enquiries","/admin/inquiries","✉"],["Media","/admin/media","◉"],["Site settings","/admin/settings","⚙"],["Team & admins","/admin/users","♙"]];
+const links = [["Overview","/admin","⌂"],["Content","/admin/content","◫"],["Enquiries","/admin/inquiries","✉"],["Stations","/admin/stations","◌"],["Media","/admin/media","◉"],["Site settings","/admin/settings","⚙"],["Team & admins","/admin/users","♙"]];
 export function AdminShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   const pathname = usePathname(); const router = useRouter();
   async function logout() { await fetch("/api/auth/logout", { method: "POST" }); router.push("/admin/login"); router.refresh(); }

@@ -11,6 +11,7 @@ const SiteSettingsSchema = new Schema({
   accentColor: { type: String, default: "#f2a33a" },
   contactPhone: { type: String, default: "+256 393 273 491" },
   contactEmail: { type: String, default: "info@radiopacis.org" },
+  whatsappNumber: { type: String, default: "256393273491" },
   socialLinks: { type: Schema.Types.Mixed, default: {} },
 }, { timestamps: true });
 

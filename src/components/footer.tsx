@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { navigation, officialLogo, stations } from "@/data/site";
+import { navigation, officialLogo, type Station } from "@/data/site";
 import { MailIcon, MapPinIcon, PhoneIcon } from "./icons";
 import { NewsletterForm } from "./newsletter-form";
 import type { defaultSettings } from "@/lib/content";
 
-export function Footer({ settings }: { settings: typeof defaultSettings }) {
+export function Footer({ settings, stations }: { settings: typeof defaultSettings; stations: Station[] }) {
   return (
     <footer className="footer">
       <div className="container footer-main">
