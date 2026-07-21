@@ -1,0 +1,2 @@
+"use client";
+export default function AdminError({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <main className="admin-main"><div className="admin-route-error"><span>Radio Pacis dashboard</span><h1>This panel could not load.</h1><p>No changes were lost. Check the connection and try the request again.</p><button className="admin-primary" onClick={reset}>Reload panel</button></div></main>; }

@@ -49,6 +49,12 @@ export const CloseIcon = (props: IconProps) => (
     <path d="m6 6 12 12M18 6 6 18" />
   </IconBase>
 );
+export const LogOutIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M14 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3" />
+    <path d="M10 12h11M18 9l3 3-3 3" />
+  </IconBase>
+);
 export const SunIcon = (props: IconProps) => (
   <IconBase {...props}>
     <circle cx="12" cy="12" r="4" />
@@ -64,6 +70,15 @@ export const HeadphonesIcon = (props: IconProps) => (
   <IconBase {...props}>
     <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
     <path d="M18 19h-1a2 2 0 0 1-2-2v-3h5v3a2 2 0 0 1-2 2ZM6 19H5a2 2 0 0 1-2-2v-3h5v3a2 2 0 0 1-2 2Z" />
+  </IconBase>
+);
+export const WheelchairIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <circle cx="10" cy="4.5" r="2" />
+    <path d="M9.5 7.5v6.2h5.7l2.6 5" />
+    <path d="m10 10 4.8-.1" />
+    <path d="M13.7 17.7A6 6 0 1 1 8 10" />
+    <path d="M17.8 18.7h2.7" />
   </IconBase>
 );
 export const VolumeIcon = (props: IconProps) => (
@@ -93,5 +108,33 @@ export const MessageCircleIcon = (props: IconProps) => (
   <IconBase {...props}>
     <path d="M21 11.5a8.3 8.3 0 0 1-9 8.3 9.4 9.4 0 0 1-3.8-.9L3 21l1.8-5A8.4 8.4 0 1 1 21 11.5Z" />
     <path d="M8.7 8.4c.2 3 2 4.8 5 5.4" />
+  </IconBase>
+);
+export const WhatsAppIcon = (props: IconProps) => (
+  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M16 4.25A11.55 11.55 0 0 0 5.96 21.5L4.5 27.75l6.38-1.67A11.55 11.55 0 1 0 16 4.25Z"
+      stroke="currentColor"
+      strokeWidth="2.35"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      fill="currentColor"
+      d="M11.17 9.25c.25-.08.5-.04.67.35l1.12 2.64c.1.27.05.48-.12.7l-.8 1c-.15.19-.2.38-.08.62.64 1.27 1.74 2.38 3.04 3.07.24.13.45.1.64-.12l1.03-1.25c.2-.24.44-.28.72-.17l2.58 1.23c.31.15.44.35.39.67-.18 1.2-.8 2.3-1.79 2.77-.94.44-2.16.32-3.7-.35-1.8-.78-3.5-2.06-4.83-3.61-1.22-1.43-2.05-2.97-2.28-4.36-.22-1.28.12-2.3.96-2.94.48-.36 1.02-.5 1.45-.25Z"
+    />
+  </svg>
+);
+export const EyeIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+    <circle cx="12" cy="12" r="2.7" />
+  </IconBase>
+);
+export const EyeOffIcon = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="m3 3 18 18" />
+    <path d="M10.6 6.15A9.5 9.5 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.4 6.4C3.85 8.2 2.5 12 2.5 12s3.4 6 9.5 6a9.4 9.4 0 0 0 3.45-.65" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
   </IconBase>
 );

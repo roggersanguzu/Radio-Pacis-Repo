@@ -40,8 +40,11 @@ export const metadata: Metadata = {
   ],
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/brand/radio-pacis-favicon.png", type: "image/png", sizes: "512x512" }],
-    apple: [{ url: "/brand/radio-pacis-favicon.png", sizes: "512x512", type: "image/png" }],
+    icon: [
+      { url: "/brand/radio-pacis-app-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/brand/radio-pacis-app-icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/brand/radio-pacis-apple-touch.png", sizes: "180x180", type: "image/png" }],
   },
   robots: {
     index: true,
@@ -78,12 +81,18 @@ export const metadata: Metadata = {
   },
 };
 
-const themeScript = `
+const preferenceScript = `
   (() => {
     try {
       const saved = localStorage.getItem('radio-pacis-theme');
       const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = saved || preferred;
+      const root = document.documentElement;
+      root.dataset.theme = saved || preferred;
+      const accessibility = JSON.parse(localStorage.getItem('radio-pacis-accessibility') || '{}');
+      root.setAttribute('data-a11y-text', accessibility.text || 'default');
+      ['contrast', 'font', 'links', 'motion', 'spacing', 'focus'].forEach((key) => {
+        if (accessibility[key]) root.setAttribute('data-a11y-' + key, 'true');
+      });
     } catch (_) {}
   })();
 `;
@@ -103,7 +112,7 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: preferenceScript }} />
       </head>
       <body style={{ "--red": settings.primaryColor, "--gold": settings.accentColor } as React.CSSProperties}>
         <a className="skip-link" href="#main-content">
@@ -111,7 +120,7 @@ export default async function RootLayout({
         </a>
         <SiteChrome settings={settings} stations={stations} position="header" />
         <ContentFrame>{children}</ContentFrame>
-        <SiteChrome settings={settings} stations={stations} position="footer" whatsappNumber={settings.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256393273491"} />
+        <SiteChrome settings={settings} stations={stations} position="footer" whatsappNumber={settings.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256777582951"} />
       </body>
     </html>
   );

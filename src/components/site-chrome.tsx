@@ -7,10 +7,11 @@ import type { defaultSettings } from "@/lib/content";
 import { WhatsAppButton } from "./whatsapp-button";
 import type { Station } from "@/data/site";
 import { ScrollMotion } from "./scroll-motion";
+import { RadioPacisAssistant } from "./radio-pacis-assistant";
 
 type Settings = typeof defaultSettings;
-export function SiteChrome({ settings, stations, position, whatsappNumber = "256393273491" }: { settings: Settings; stations: Station[]; position: "header" | "footer"; whatsappNumber?: string }) {
+export function SiteChrome({ settings, stations, position, whatsappNumber = "256777582951" }: { settings: Settings; stations: Station[]; position: "header" | "footer"; whatsappNumber?: string }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
-  return position === "header" ? <SiteHeader settings={settings} /> : <><ScrollMotion /><Footer settings={settings} stations={stations} /><WhatsAppButton number={whatsappNumber} /><PlayerBar initialStations={stations} /></>;
+  return position === "header" ? <SiteHeader settings={settings} /> : <><ScrollMotion /><Footer settings={settings} stations={stations} /><RadioPacisAssistant /><WhatsAppButton number={whatsappNumber} /><PlayerBar initialStations={stations} /></>;
 }

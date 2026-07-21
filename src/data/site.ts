@@ -119,6 +119,11 @@ export const navigation: NavItem[] = [
         description: "Plan your listening",
       },
       {
+        label: "Podcasts",
+        href: "/programmes/podcasts",
+        description: "Listen again, on demand",
+      },
+      {
         label: "Newsroom",
         href: "/news",
         description: "Stories from our region",
@@ -256,5 +261,26 @@ export const newsItems = [
     excerpt:
       "The candidate-mentor programme continues to prepare a new generation of community journalists.",
     date: "18 July 2026",
+  },
+  {
+    category: "Health",
+    title: "Community voices champion healthier families across West Nile",
+    excerpt:
+      "Local health workers and families share practical knowledge through conversations that reach listeners where they live.",
+    date: "17 July 2026",
+  },
+  {
+    category: "Culture",
+    title: "Keeping local language, music and identity alive on air",
+    excerpt:
+      "Artists and storytellers celebrate the traditions that connect generations throughout northern Uganda.",
+    date: "16 July 2026",
+  },
+  {
+    category: "Development",
+    title: "Listeners lead new conversations about opportunity and service",
+    excerpt:
+      "Radio Pacis brings citizens and community leaders together to discuss practical paths toward shared progress.",
+    date: "15 July 2026",
   },
 ];

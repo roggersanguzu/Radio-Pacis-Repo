@@ -7,6 +7,7 @@ import { useState } from "react";
 import { navigation } from "@/data/site";
 import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
+import { AccessibilityMenu } from "./accessibility-menu";
 import type { defaultSettings } from "@/lib/content";
 
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
@@ -68,6 +69,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
 
           <div className="nav-actions">
             <ThemeToggle />
+            <AccessibilityMenu />
             <a className="listen-button" href="#listen-live">
               <HeadphonesIcon />
               <span>Listen live</span>

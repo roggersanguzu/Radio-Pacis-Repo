@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "db:bootstrap": "node scripts/bootstrap-admin.mjs",
-    "db:import": "node scripts/import-radio-pacis.mjs"
+    "db:import": "node scripts/import-radio-pacis.mjs",
+    "db:schedule": "node scripts/seed-official-schedule.mjs",
+    "db:podcasts": "node scripts/seed-podcasts.mjs",
+    "db:ayiko": "node scripts/seed-ayiko-staff.mjs",
+    "db:carousel": "node scripts/seed-hero-carousel.mjs",
+    "media:localize": "node scripts/localize-media.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

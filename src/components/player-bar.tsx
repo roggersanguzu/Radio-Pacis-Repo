@@ -86,9 +86,10 @@ export function PlayerBar({ initialStations = stations }: { initialStations?: St
   return <aside className="player-bar" aria-label="Persistent live radio player">
     <audio ref={audioRef} src={station.stream} preload="none" onEnded={handleStreamInterruption} onError={handleStreamInterruption} />
     <div className="container player-inner">
-      <div className="player-now"><span className="player-art"><HeadphonesIcon /></span><span><small><i /> {resumePending ? "Ready to resume" : playing ? "Playing live" : "Live now"} · {station.location}</small><strong>{station.show}</strong></span></div>
+      <div className="player-now" aria-live="polite"><span className="player-art"><HeadphonesIcon /></span><span><small><i /> {resumePending ? "Ready to resume" : playing ? "Playing live" : "Live now"} · {station.location}</small><strong>{station.show}</strong></span></div>
       <button className={`player-play ${resumePending ? "resume" : ""}`} type="button" onClick={playing ? stopPlayback : startPlayback} aria-label={playing ? "Stop live radio" : resumePending ? "Resume live radio" : "Play live radio"}>{playing ? <PauseIcon /> : <PlayIcon />}</button>
       <div className="station-switcher" role="group" aria-label="Choose a Radio Pacis frequency">{stationList.map((item, index) => <button className={index === stationIndex ? "active" : ""} type="button" key={`${item.frequency}-${item.location}`} onClick={() => chooseStation(index)}><span>{item.frequency}</span><small>{item.location}</small></button>)}</div>
+      <label className="station-mobile-select"><span>Choose station</span><select value={stationIndex} onChange={event => chooseStation(Number(event.target.value))} aria-label="Choose a Radio Pacis frequency and location">{stationList.map((item, index) => <option value={index} key={`${item.frequency}-${item.location}`}>{item.frequency} · {item.location}</option>)}</select></label>
       <label className="volume-control"><VolumeIcon /><span className="sr-only">Volume</span><input type="range" min="0" max="1" step="0.05" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label>
     </div>
   </aside>;

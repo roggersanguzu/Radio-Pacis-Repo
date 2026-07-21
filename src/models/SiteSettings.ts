@@ -1,5 +1,14 @@
 import { Schema, model, models } from "mongoose";
 
+const HeroSlideSchema = new Schema({
+  id: { type: String, required: true, maxlength: 80 },
+  image: { type: String, required: true, maxlength: 300, match: /^\/(?:media|uploads)\/(?:[^.]{0,200}\.)?(?:jpe?g|png|webp|gif|avif)$/i },
+  label: { type: String, default: "", maxlength: 80 },
+  headline: { type: String, default: "", maxlength: 140 },
+  link: { type: String, default: "", maxlength: 300 },
+  enabled: { type: Boolean, default: true },
+}, { _id: false });
+
 const SiteSettingsSchema = new Schema({
   key: { type: String, default: "primary", unique: true },
   heroEyebrow: { type: String, default: "Live from the heart of Northern Uganda" },
@@ -16,7 +25,8 @@ const SiteSettingsSchema = new Schema({
   adminCardColor: { type: String, default: "#ffffff", match: /^#[0-9a-f]{6}$/i },
   contactPhone: { type: String, default: "+256 393 273 491" },
   contactEmail: { type: String, default: "info@radiopacis.org" },
-  whatsappNumber: { type: String, default: "256393273491" },
+  whatsappNumber: { type: String, default: "256777582951" },
+  heroSlides: { type: [HeroSlideSchema], default: [], validate: { validator: (slides: unknown[]) => slides.length <= 4, message: "The hero carousel supports a maximum of four slides." } },
   socialLinks: { type: Schema.Types.Mixed, default: {} },
 }, { timestamps: true });
 

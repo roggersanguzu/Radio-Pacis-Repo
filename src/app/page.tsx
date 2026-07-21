@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { newsItems, programmes } from "@/data/site";
-import { getLiveStations, getPublishedContent, getSiteSettings } from "@/lib/content";
+import { defaultHeroSlides, getLiveStations, getPublishedContent, getSiteSettings, type HeroSlide } from "@/lib/content";
 import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,15 +21,25 @@ function HeroLine({ text }: { text: string }) {
   return <>{text.slice(0, lastSpace + 1)}<em>{text.slice(lastSpace + 1)}</em></>;
 }
 
+type HomeNewsCard = { title: string; category: string; excerpt: string; date: string; slug?: string; image?: string };
+
 export default async function Home() {
-  const [settings, stations, dynamicNews, dynamicProgrammes] = await Promise.all([getSiteSettings(), getLiveStations(), getPublishedContent("news", 3), getPublishedContent("programme", 4)]);
+  const [settings, stations, dynamicNews, dynamicProgrammes] = await Promise.all([getSiteSettings(), getLiveStations(), getPublishedContent("news", 6), getPublishedContent("programme", 4)]);
   const fallbackNewsImages = [
     "/media/home/pacis-studio.jpg",
     "/media/home/pacis-studio-wide.jpg",
     "/brand/radio-pacis-3d.webp",
+    "/media/library/008614021597c399affd3089a1b1009e7f56b107.jpg",
+    "/media/library/007c16b219ad98e809fda64184593c97a68a8caa.jpg",
+    "/media/library/0072f141a2a0fe10efa32f878b4ba1a858168f42.jpg",
   ];
-  const latestNews: { title: string; category: string; excerpt: string; date: string; slug?: string; image?: string }[] = dynamicNews.length ? dynamicNews.slice(0, 3).map((item: { title: string; slug?: string; image?: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }, index: number) => ({ title: item.title, slug: item.slug, image: item.image || fallbackNewsImages[index], category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) })) : newsItems.map((item, index) => ({ ...item, image: fallbackNewsImages[index] }));
+  const databaseNews: HomeNewsCard[] = dynamicNews.slice(0, 6).map((item: { title: string; slug?: string; image?: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }, index: number) => ({ title: item.title, slug: item.slug, image: item.image || fallbackNewsImages[index], category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) }));
+  const databaseTitles = new Set(databaseNews.map((item) => item.title));
+  const fallbackNews: HomeNewsCard[] = newsItems.filter((item) => !databaseTitles.has(item.title)).map((item, index) => ({ ...item, image: fallbackNewsImages[(databaseNews.length + index) % fallbackNewsImages.length] }));
+  const latestNews: HomeNewsCard[] = [...databaseNews, ...fallbackNews].slice(0, 6);
   const featuredShows: { title: string; category: string; station: string; time: string; image: string }[] = dynamicProgrammes.length ? dynamicProgrammes.slice(0, 4).map((item: { title: string; category?: string; image?: string; metadata?: { station?: string; time?: string } }) => ({ title: item.title, category: item.category || "Programme", station: item.metadata?.station || "Radio Pacis", time: item.metadata?.time || "View schedule", image: item.image || "/brand/radio-pacis-favicon.png" })) : programmes.slice(0, 4);
+  const enabledHeroSlides = settings.heroSlides.filter((slide: HeroSlide) => slide.enabled && /^\/(?:media|uploads)\/.+\.(?:jpe?g|png|webp|gif|avif)$/i.test(slide.image)).slice(0, 4);
+  const heroSlides = enabledHeroSlides.length ? enabledHeroSlides : defaultHeroSlides.slice(0, 1);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -74,14 +85,7 @@ export default async function Home() {
     <>
       <JsonLd data={structuredData} />
       <section className="hero">
-        <Image
-          className="hero-image"
-          src="/media/home/pacis-studio-wide.jpg"
-          alt="Inside a Radio Pacis broadcast studio in Arua"
-          fill
-          priority
-          sizes="100vw"
-        />
+        <HeroCarousel slides={heroSlides} />
         <div className="hero-overlay" />
         <div className="hero-pattern" />
         <div className="container hero-content">
@@ -224,21 +228,32 @@ export default async function Home() {
       <section className="section mission-section">
         <div className="container mission-grid">
           <div className="mission-media">
-            <div className="mission-image-wrap">
-              <Image
-                src="/media/home/pacis-studio.jpg"
-                alt="Radio Pacis studio"
-                fill
-                sizes="(max-width: 800px) 100vw, 46vw"
-              />
+            <div className="mission-visual-stage">
+              <div className="mission-station-tag"><i /> Live from Arua</div>
+              <div className="mission-image-wrap">
+                <Image
+                  src="/media/home/pacis-studio.jpg"
+                  alt="Radio Pacis studio"
+                  fill
+                  sizes="(max-width: 800px) 92vw, 39vw"
+                />
+                <div className="mission-image-shade" />
+                <div className="mission-studio-console">
+                  <div><span>On air</span><strong>Peace of Christ for all</strong></div>
+                  <div className="mission-wave" aria-hidden="true">{Array.from({ length: 11 }, (_, index) => <i style={{ "--wave": index } as React.CSSProperties} key={index} />)}</div>
+                </div>
+              </div>
+              <div className="mission-frequencies" aria-label="Radio Pacis FM frequencies">
+                <span><b>90.9</b><small>Arua</small></span>
+                <span><b>94.5</b><small>Nebbi</small></span>
+                <span><b>101.4</b><small>Gulu</small></span>
+                <span><b>104.8</b><small>Moyo</small></span>
+              </div>
             </div>
             <div className="impact-card">
+              <small>Regional reach</small>
               <strong>5M+</strong>
-              <span>
-                potential listeners
-                <br />
-                across the region
-              </span>
+              <span>potential listeners across the region</span>
             </div>
           </div>
           <div className="mission-copy">
@@ -261,15 +276,15 @@ export default async function Home() {
             <div className="mission-values">
               <div>
                 <strong>04</strong>
-                <span>FM frequencies</span>
+                <span>FM frequencies</span><small>Across Northern Uganda</small>
               </div>
               <div>
                 <strong>24/7</strong>
-                <span>Broadcasting</span>
+                <span>Broadcasting</span><small>Always close to you</small>
               </div>
               <div>
                 <strong>20+</strong>
-                <span>Years on air</span>
+                <span>Years on air</span><small>Trusted since 2004</small>
               </div>
             </div>
             <Link className="button button-light" href="/about">

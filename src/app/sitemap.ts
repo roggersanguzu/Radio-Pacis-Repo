@@ -9,6 +9,7 @@ const publicRoutes = [
   ["/news", 0.9, "hourly"],
   ["/programmes", 0.8, "weekly"],
   ["/programmes/schedule", 0.8, "weekly"],
+  ["/programmes/podcasts", 0.8, "weekly"],
   ["/about", 0.7, "monthly"],
   ["/about/history", 0.6, "yearly"],
   ["/about/awards", 0.6, "monthly"],

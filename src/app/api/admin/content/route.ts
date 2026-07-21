@@ -30,6 +30,8 @@ export async function POST(request: Request) {
   try {
     await connectDatabase(); const body = await request.json();
     if (!body.title || !body.type) return NextResponse.json({ error: "Title and content type are required." }, { status: 400 });
+    const audioUrl = String(body.audioUrl || "").trim(); const series = String(body.series || "").trim(); delete body.audioUrl; delete body.series;
+    if (body.type === "podcast") body.metadata = { ...(body.metadata || {}), audioUrl, series: series || "Radio Pacis Podcasts", downloadable: true };
     const baseSlug = slugify(body.slug || body.title); let slug = baseSlug; let suffix = 1;
     while (await Content.exists({ slug })) slug = `${baseSlug}-${++suffix}`;
     const content = await Content.create({ ...body, slug, author: auth.session!.id, publishedAt: body.status === "published" ? new Date() : undefined });

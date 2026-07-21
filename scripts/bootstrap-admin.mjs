@@ -105,7 +105,7 @@ const settings = await SiteSettings.findOneAndUpdate(
       adminCardColor: "#ffffff",
       contactPhone: "+256 393 273 491",
       contactEmail: "info@radiopacis.org",
-      whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256393273491",
+      whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "256777582951",
     },
   },
   { upsert: true, returnDocument: "after" },

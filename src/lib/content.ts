@@ -4,6 +4,14 @@ import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
 import { stations as fallbackStations, type Station } from "@/data/site";
 
+export type HeroSlide = { id: string; image: string; label: string; headline: string; link: string; enabled: boolean };
+
+export const defaultHeroSlides: HeroSlide[] = [
+  { id: "studio-wide", image: "/media/home/pacis-studio-wide.jpg", label: "Live from Arua", headline: "Inside the home of Radio Pacis", link: "#listen-live", enabled: true },
+  { id: "studio-team", image: "/media/home/pacis-studio.jpg", label: "Community broadcasting", headline: "Local voices. Trusted conversations.", link: "/programmes", enabled: true },
+  { id: "station-cover", image: "/media/home/station-cover.jpg", label: "Peace of Christ for all", headline: "Broadcasting across Northern Uganda", link: "/about", enabled: true },
+];
+
 export const defaultSettings = {
   heroEyebrow: "Live from the heart of Northern Uganda",
   heroLineOne: "A voice for peace.",
@@ -19,19 +27,49 @@ export const defaultSettings = {
   adminCardColor: "#ffffff",
   contactPhone: "+256 393 273 491",
   contactEmail: "info@radiopacis.org",
-  whatsappNumber: "256393273491",
+  whatsappNumber: "256777582951",
+  heroSlides: defaultHeroSlides,
 };
 
 export async function getSiteSettings() {
   if (!isDatabaseConfigured()) return defaultSettings;
-  try { await connectDatabase(); const stored = await SiteSettings.findOne({ key: "primary" }).lean(); return JSON.parse(JSON.stringify({ ...defaultSettings, ...(stored || {}) })); }
+  try { await connectDatabase(); const stored = await SiteSettings.findOne({ key: "primary" }).lean(); const storedSlides = (stored as { heroSlides?: HeroSlide[] } | null)?.heroSlides; return JSON.parse(JSON.stringify({ ...defaultSettings, ...(stored || {}), heroSlides: Array.isArray(storedSlides) && storedSlides.length ? storedSlides.slice(0, 4) : defaultHeroSlides })); }
   catch { return defaultSettings; }
 }
 
 export async function getPublishedContent(type: string, limit = 0, skip = 0) {
   if (!isDatabaseConfigured()) return [];
-  try { await connectDatabase(); const query = Content.find({ type, status: "published" }).sort({ featured: -1, publishedAt: -1, createdAt: -1 }).skip(skip); if (limit) query.limit(limit); return JSON.parse(JSON.stringify(await query.lean())); }
+  try { await connectDatabase(); const query = Content.find({ type, status: "published" }).sort(type === "news" ? { publishedAt: -1, createdAt: -1 } : { featured: -1, publishedAt: -1, createdAt: -1 }).skip(skip); if (limit) query.limit(limit); return JSON.parse(JSON.stringify(await query.lean())); }
   catch { return []; }
+}
+
+export type NewsSearch = { query?: string; category?: string; from?: string; to?: string; sort?: "newest" | "oldest"; page?: number; limit?: number };
+export async function searchPublishedNews(options: NewsSearch) {
+  const page = Math.max(1, options.page || 1);
+  const limit = Math.min(50, Math.max(6, options.limit || 18));
+  if (!isDatabaseConfigured()) return { items: [], total: 0, categories: [] as string[] };
+  try {
+    await connectDatabase();
+    const filter: Record<string, unknown> = { type: "news", status: "published" };
+    const escaped = options.query?.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (escaped) filter.$or = ["title", "excerpt", "body", "category", "location"].map(field => ({ [field]: { $regex: escaped, $options: "i" } }));
+    if (options.category) filter.category = options.category;
+    if (options.from || options.to) {
+      const publishedAt: Record<string, Date> = {};
+      if (options.from) publishedAt.$gte = new Date(`${options.from}T00:00:00+03:00`);
+      if (options.to) publishedAt.$lte = new Date(`${options.to}T23:59:59+03:00`);
+      filter.publishedAt = publishedAt;
+    }
+    const direction = options.sort === "oldest" ? 1 : -1;
+    const [items, total, categories] = await Promise.all([
+      Content.find(filter).sort({ publishedAt: direction, createdAt: direction }).skip((page - 1) * limit).limit(limit).lean(),
+      Content.countDocuments(filter),
+      Content.distinct("category", { type: "news", status: "published", category: { $ne: "" } }),
+    ]);
+    return { items: JSON.parse(JSON.stringify(items)), total, categories: categories.filter(Boolean).sort() as string[] };
+  } catch {
+    return { items: [], total: 0, categories: [] as string[] };
+  }
 }
 
 export async function countPublishedContent(type: string) {

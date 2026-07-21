@@ -1,7 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 const ContentSchema = new Schema({
-  type: { type: String, enum: ["news", "career", "programme", "page", "announcement", "staff", "schedule", "station"], required: true, index: true },
+  type: { type: String, enum: ["news", "career", "programme", "podcast", "page", "announcement", "staff", "schedule", "station"], required: true, index: true },
   title: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
   excerpt: { type: String, default: "" },
