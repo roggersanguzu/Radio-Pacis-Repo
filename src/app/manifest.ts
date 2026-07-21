@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     categories: ["news", "music", "entertainment"],
     icons: [
-      { src: "/brand/radio-pacis-favicon.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+      { src: "/brand/radio-pacis-favicon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
