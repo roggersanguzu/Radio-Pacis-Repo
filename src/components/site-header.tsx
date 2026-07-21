@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { navigation, officialLogo } from "@/data/site";
+import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
+import { ThemeToggle } from "./theme-toggle";
+import type { defaultSettings } from "@/lib/content";
+
+export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header className="site-header">
+      <div className="topbar">
+        <div className="container topbar-inner">
+          <p>
+            <span className="live-dot" /> {settings.announcement}
+          </p>
+          <div className="topbar-links">
+            <a href={`tel:${settings.contactPhone.replace(/\s/g, "")}`}>{settings.contactPhone}</a>
+            <span aria-hidden="true">•</span>
+            <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>
+          </div>
+        </div>
+      </div>
+
+      <div className="nav-shell">
+        <div className="container nav-inner">
+          <Link className="brand" href="/" aria-label="Radio Pacis home">
+            {/* The official station logo is served from Radio Pacis's public media library. */}
+            <Image src={officialLogo} alt="Radio Pacis" width={172} height={64} priority />
+          </Link>
+
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            {navigation.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
+              return (
+                <div
+                  className={`nav-item ${active ? "is-active" : ""}`}
+                  key={item.label}
+                >
+                  <Link href={item.href}>
+                    {item.label}
+                    {item.children && <ChevronDown className="nav-chevron" />}
+                  </Link>
+                  {item.children && (
+                    <div className="dropdown">
+                      <div className="dropdown-marker" />
+                      {item.children.map((child) => (
+                        <Link href={child.href} key={child.label}>
+                          <strong>{child.label}</strong>
+                          <span>{child.description}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="nav-actions">
+            <ThemeToggle />
+            <a className="listen-button" href="#listen-live">
+              <HeadphonesIcon />
+              <span>Listen live</span>
+            </a>
+            <button
+              className="mobile-toggle"
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label="Toggle navigation"
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-menu"
+        className={`mobile-menu ${menuOpen ? "is-open" : ""}`}
+        aria-label="Mobile navigation"
+      >
+        <div className="container">
+          {navigation.map((item) =>
+            item.children ? (
+              <details key={item.label} open={pathname.startsWith(item.href)}>
+                <summary>
+                  {item.label}
+                  <ChevronDown />
+                </summary>
+                <Link className="mobile-parent-link" href={item.href} onClick={() => setMenuOpen(false)}>
+                  Overview
+                </Link>
+                {item.children.map((child) => (
+                  <Link href={child.href} key={child.label} onClick={() => setMenuOpen(false)}>
+                    {child.label}
+                  </Link>
+                ))}
+              </details>
+            ) : (
+              <Link className="mobile-home" href={item.href} key={item.label} onClick={() => setMenuOpen(false)}>
+                {item.label}
+              </Link>
+            ),
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}

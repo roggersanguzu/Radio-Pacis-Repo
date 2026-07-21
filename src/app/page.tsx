@@ -1,65 +1,288 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
+import { newsItems, programmes, stations } from "@/data/site";
+import { getSiteSettings } from "@/lib/content";
 
-export default function Home() {
+function HeroLine({ text }: { text: string }) {
+  const lastSpace = text.lastIndexOf(" ");
+  if (lastSpace < 0) return <>{text}</>;
+  return <>{text.slice(0, lastSpace + 1)}<em>{text.slice(lastSpace + 1)}</em></>;
+}
+
+export default async function Home() {
+  const settings = await getSiteSettings();
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <>
+      <section className="hero">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          className="hero-image"
+          src="https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio-1600x1067.jpg"
+          alt="Inside a Radio Pacis broadcast studio in Arua"
+          fill
           priority
+          sizes="100vw"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <div className="hero-overlay" />
+        <div className="hero-pattern" />
+        <div className="container hero-content">
+          <div className="hero-copy">
+            <span className="hero-kicker">
+              <span />
+              {settings.heroEyebrow}
+            </span>
+            <h1>
+              <span><HeroLine text={settings.heroLineOne} /></span>
+              <span><HeroLine text={settings.heroLineTwo} /></span>
+            </h1>
+            <p>{settings.heroDescription}</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#listen-live">
+                <PlayIcon />
+                Listen live
+              </a>
+              <Link className="button button-ghost" href="/about">
+                Discover our story
+                <ArrowRight />
+              </Link>
+            </div>
+          </div>
+          <aside className="hero-on-air">
+            <div className="on-air-heading">
+              <span>
+                <i />
+                On air now
+              </span>
+              <small>Live across 4 stations</small>
+            </div>
+            {stations.map((station) => (
+              <a
+                href="#listen-live"
+                className="on-air-row"
+                key={station.frequency}
+              >
+                <span
+                  className="frequency"
+                  style={
+                    {
+                      "--station-accent": station.accent,
+                    } as React.CSSProperties
+                  }
+                >
+                  {station.frequency}
+                </span>
+                <span>
+                  <strong>{station.show}</strong>
+                  <small>{station.location} · Live</small>
+                </span>
+                <span className="mini-play">
+                  <PlayIcon />
+                </span>
+              </a>
+            ))}
+          </aside>
+        </div>
+        <div className="hero-scroll">
+          <span>Explore</span>
+          <i />
+        </div>
+      </section>
+
+      <section className="frequency-strip" id="listen-live">
+        <div className="container frequency-inner">
+          <div className="frequency-intro">
+            <HeadphonesIcon />
+            <span>
+              <small>Tune in</small>
+              <strong>Wherever you are</strong>
+            </span>
+          </div>
+          {stations.map((station) => (
+            <div className="frequency-item" key={station.frequency}>
+              <strong>{station.frequency}</strong>
+              <span>{station.location}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section news-section">
+        <div className="container">
+          <div className="section-heading split-heading">
+            <div>
+              <span className="eyebrow">From our newsroom</span>
+              <h2>
+                Stories that shape
+                <br />
+                <em>our community.</em>
+              </h2>
+            </div>
+            <Link className="text-link" href="/news">
+              View all stories
+              <ArrowRight />
+            </Link>
+          </div>
+          <div className="news-grid">
+            {newsItems.map((item, index) => (
+              <article
+                className={`news-card ${index === 0 ? "featured" : ""}`}
+                key={item.title}
+              >
+                <div className={`news-visual news-visual-${index + 1}`}>
+                  <span>{item.category}</span>
+                  <div className="news-signal">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                </div>
+                <div className="news-copy">
+                  <div>
+                    <span>{item.date}</span>
+                    <span>4 min read</span>
+                  </div>
+                  <h3>
+                    <Link href="/news">{item.title}</Link>
+                  </h3>
+                  <p>{item.excerpt}</p>
+                  <Link
+                    className="card-arrow"
+                    href="/news"
+                    aria-label={`Read ${item.title}`}
+                  >
+                    <ArrowRight />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section mission-section">
+        <div className="container mission-grid">
+          <div className="mission-media">
+            <div className="mission-image-wrap">
+              <Image
+                src="https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio.jpg"
+                alt="Radio Pacis studio"
+                fill
+                sizes="(max-width: 800px) 100vw, 46vw"
+              />
+            </div>
+            <div className="impact-card">
+              <strong>5M+</strong>
+              <span>
+                potential listeners
+                <br />
+                across the region
+              </span>
+            </div>
+          </div>
+          <div className="mission-copy">
+            <span className="eyebrow light">Our identity</span>
+            <h2>
+              More than radio.
+              <br />
+              <em>A force for good.</em>
+            </h2>
+            <p className="mission-lead">
+              Founded by the Catholic Diocese of Arua, Radio Pacis exists to
+              bring the “Peace of Christ for all.”
+            </p>
+            <p>
+              Our programmes educate, entertain and inform in creative ways that
+              respect the dignity and diversity of every listener. From local
+              languages to local solutions, the community is at the centre of
+              everything we broadcast.
+            </p>
+            <div className="mission-values">
+              <div>
+                <strong>04</strong>
+                <span>FM frequencies</span>
+              </div>
+              <div>
+                <strong>24/7</strong>
+                <span>Broadcasting</span>
+              </div>
+              <div>
+                <strong>20+</strong>
+                <span>Years on air</span>
+              </div>
+            </div>
+            <Link className="button button-light" href="/about">
+              Our story
+              <ArrowRight />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section shows-section">
+        <div className="container">
+          <div className="section-heading split-heading">
+            <div>
+              <span className="eyebrow">Made for you</span>
+              <h2>
+                Find your next
+                <br />
+                <em>favourite show.</em>
+              </h2>
+            </div>
+            <Link className="text-link" href="/programmes">
+              Explore programmes
+              <ArrowRight />
+            </Link>
+          </div>
+          <div className="shows-grid">
+            {programmes.slice(0, 4).map((show) => (
+              <article className="show-card" key={show.title}>
+                <div className="show-image">
+                  <Image
+                    src={show.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 600px) 85vw, 25vw"
+                  />
+                  <span>{show.station}</span>
+                  <a href="#listen-live" aria-label={`Listen to ${show.title}`}>
+                    <PlayIcon />
+                  </a>
+                </div>
+                <div className="show-copy">
+                  <span>{show.category}</span>
+                  <h3>{show.title}</h3>
+                  <p>{show.time}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="community-cta">
+        <div className="community-pattern" />
+        <div className="container">
+          <span className="eyebrow light">Your voice matters</span>
+          <h2>
+            Let’s keep the conversation <em>going.</em>
+          </h2>
+          <p>
+            Share a story, request a song, ask a question or tell us what is
+            happening in your community.
           </p>
+          <div>
+            <Link className="button button-light" href="/contact">
+              Talk to us
+              <ArrowRight />
+            </Link>
+            <Link className="button button-outline-light" href="/support">
+              Support Radio Pacis
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </>
   );
 }
