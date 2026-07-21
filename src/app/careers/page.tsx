@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { ArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
 import { getPublishedContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Careers & Bids" };
+export const metadata: Metadata = pageMetadata({ title: "Careers, Jobs and Bids", description: "Find verified Radio Pacis jobs, journalism opportunities, internships, procurement notices, bids and tenders.", path: "/careers", keywords: ["Radio Pacis jobs", "Arua jobs", "Uganda media jobs", "Radio Pacis tenders"] });
 const fallbackRoles = [["Broadcast Journalist", "Arua · Full time", "Newsroom"], ["Digital Content Producer", "Arua · Full time", "Digital"], ["Candidate-Mentor Internship", "Across our stations · Internship", "Training"]];
 
 export default async function CareersPage() {

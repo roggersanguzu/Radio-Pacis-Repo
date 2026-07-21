@@ -5,8 +5,9 @@ import { PageHero } from "@/components/page-hero";
 import { PlayIcon } from "@/components/icons";
 import { programmes } from "@/data/site";
 import { getPublishedContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Programmes" };
+export const metadata: Metadata = pageMetadata({ title: "Radio Programmes", description: "Explore Radio Pacis programmes covering news, faith, music, culture, education and community conversations.", path: "/programmes", keywords: ["Radio Pacis programmes", "Uganda radio shows", "Northern Uganda programmes"] });
 type ProgrammeCard = { title: string; image: string; category: string; station: string; time: string };
 export default async function ProgrammesPage() {
   const dynamic = await getPublishedContent("programme", 60);

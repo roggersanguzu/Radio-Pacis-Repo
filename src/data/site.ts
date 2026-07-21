@@ -3,7 +3,7 @@ export const officialLogo = "/brand/radio-pacis-3d.webp";
 export const originalLogo = "/brand/radio-pacis-original.jpg";
 
 export const stationCover =
-  "https://www.radiopacis.org/wp-content/uploads/2025/12/logoquad.jpg";
+  "/media/home/station-cover.jpg";
 
 export type Station = {
   frequency: string;
@@ -96,6 +96,11 @@ export const navigation: NavItem[] = [
         label: "Join the Team",
         href: "/careers",
         description: "Build your career with us",
+      },
+      {
+        label: "Admin Login",
+        href: "/admin/login",
+        description: "Open the secure staff portal",
       },
     ],
   },
@@ -191,48 +196,42 @@ export const programmes = [
     category: "Music & Lifestyle",
     station: "90.9 FM",
     time: "Mon–Fri · 4:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2025/12/Nokrac-Jimmy-Gen-Wa-MON-FRI-4-7pm-scaled.jpg",
+    image: "/media/programmes/sunset-flavor.jpg",
   },
   {
     title: "Evening Drive",
     category: "Talk & Entertainment",
     station: "94.5 FM",
     time: "Mon–Fri · 4:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2026/05/EVENING-DRIVE-scaled.jpg",
+    image: "/media/programmes/evening-drive.jpg",
   },
   {
     title: "Captivation Zone",
     category: "Youth & Culture",
     station: "101.4 FM",
     time: "Mon–Fri · 4:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2025/12/Odong_Richard_-_Captivation_Zone_and_101Jam.jpg",
+    image: "/media/programmes/captivation-zone.jpg",
   },
   {
     title: "Pacis Drive",
     category: "Music & Community",
     station: "104.8 FM",
     time: "Mon–Fri · 4:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2025/12/Pacis_Drive.jpg",
+    image: "/media/programmes/pacis-drive.jpg",
   },
   {
     title: "In Da Mood",
     category: "Late Night",
     station: "90.9 FM",
     time: "Weekdays · 9:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2025/12/IN-DA-MOOD.jpg",
+    image: "/media/programmes/in-da-mood.jpg",
   },
   {
     title: "Night Cafe",
     category: "Music & Requests",
     station: "101.4 FM",
     time: "Mon–Fri · 9:00 PM",
-    image:
-      "https://www.radiopacis.org/wp-content/uploads/2025/12/Uma-Lucy-and-Rubanagakene-Richard.-Night-Cafe.-Mon-Fri.-9pm-to-12am-scaled.jpg",
+    image: "/media/programmes/night-cafe.jpg",
   },
 ];
 

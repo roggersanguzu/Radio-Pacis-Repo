@@ -1,8 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { newsItems, programmes } from "@/data/site";
 import { getLiveStations, getPublishedContent, getSiteSettings } from "@/lib/content";
+import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Radio Pacis Uganda | Listen Live and Read Northern Uganda News",
+  description: defaultDescription,
+  path: "/",
+  keywords: ["Radio Pacis live", "Arua news", "West Nile radio", "Northern Uganda radio"],
+});
 
 function HeroLine({ text }: { text: string }) {
   const lastSpace = text.lastIndexOf(" ");
@@ -13,18 +23,60 @@ function HeroLine({ text }: { text: string }) {
 export default async function Home() {
   const [settings, stations, dynamicNews, dynamicProgrammes] = await Promise.all([getSiteSettings(), getLiveStations(), getPublishedContent("news", 3), getPublishedContent("programme", 4)]);
   const fallbackNewsImages = [
-    "https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio.jpg",
-    "https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio-1600x1067.jpg",
+    "/media/home/pacis-studio.jpg",
+    "/media/home/pacis-studio-wide.jpg",
     "/brand/radio-pacis-3d.webp",
   ];
   const latestNews: { title: string; category: string; excerpt: string; date: string; slug?: string; image?: string }[] = dynamicNews.length ? dynamicNews.slice(0, 3).map((item: { title: string; slug?: string; image?: string; category?: string; excerpt?: string; publishedAt?: string; createdAt: string }, index: number) => ({ title: item.title, slug: item.slug, image: item.image || fallbackNewsImages[index], category: item.category || "News", excerpt: item.excerpt || "Read the latest update from the Radio Pacis newsroom.", date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }) })) : newsItems.map((item, index) => ({ ...item, image: fallbackNewsImages[index] }));
   const featuredShows: { title: string; category: string; station: string; time: string; image: string }[] = dynamicProgrammes.length ? dynamicProgrammes.slice(0, 4).map((item: { title: string; category?: string; image?: string; metadata?: { station?: string; time?: string } }) => ({ title: item.title, category: item.category || "Programme", station: item.metadata?.station || "Radio Pacis", time: item.metadata?.time || "View schedule", image: item.image || "/brand/radio-pacis-favicon.png" })) : programmes.slice(0, 4);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${absoluteUrl("/")}#organization`,
+        name: "Radio Pacis",
+        alternateName: "Radio Pacis Uganda",
+        url: absoluteUrl("/"),
+        logo: { "@type": "ImageObject", url: absoluteUrl("/brand/radio-pacis-favicon.png"), width: 512, height: 512 },
+        image: absoluteUrl("/media/home/pacis-studio-wide.jpg"),
+        description: defaultDescription,
+        foundingDate: "2004",
+        email: settings.contactEmail,
+        telephone: settings.contactPhone,
+        address: { "@type": "PostalAddress", streetAddress: "2V8V+2Q7", addressLocality: "Arua", addressCountry: "UG" },
+        sameAs: ["https://www.facebook.com/RadioPacis", "https://twitter.com/radiopacisnews"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${absoluteUrl("/")}#website`,
+        url: absoluteUrl("/"),
+        name: "Radio Pacis",
+        alternateName: "Radio Pacis Uganda",
+        description: defaultDescription,
+        publisher: { "@id": `${absoluteUrl("/")}#organization` },
+        inLanguage: "en-UG",
+      },
+      ...stations.map(station => ({
+        "@type": "RadioBroadcastService",
+        "@id": `${absoluteUrl("/")}#station-${station.frequency.replace(/\W/g, "-").toLowerCase()}`,
+        name: `Radio Pacis ${station.frequency} ${station.location}`,
+        broadcastDisplayName: `Radio Pacis ${station.location}`,
+        broadcastFrequency: station.frequency,
+        areaServed: station.location,
+        url: absoluteUrl("/#listen-live"),
+        broadcaster: { "@id": `${absoluteUrl("/")}#organization` },
+        availableChannel: { "@type": "ServiceChannel", serviceUrl: station.stream },
+      })),
+    ],
+  };
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="hero">
         <Image
           className="hero-image"
-          src="https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio-1600x1067.jpg"
+          src="/media/home/pacis-studio-wide.jpg"
           alt="Inside a Radio Pacis broadcast studio in Arua"
           fill
           priority
@@ -174,7 +226,7 @@ export default async function Home() {
           <div className="mission-media">
             <div className="mission-image-wrap">
               <Image
-                src="https://www.radiopacis.org/wp-content/uploads/2026/05/Pacis-Studio.jpg"
+                src="/media/home/pacis-studio.jpg"
                 alt="Radio Pacis studio"
                 fill
                 sizes="(max-width: 800px) 100vw, 46vw"

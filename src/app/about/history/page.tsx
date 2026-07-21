@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Our History" };
+export const metadata: Metadata = pageMetadata({ title: "Our History", description: "Explore the history of Radio Pacis, from its founding in Arua to a four-frequency community radio network serving Northern Uganda.", path: "/about/history", keywords: ["Radio Pacis history", "Arua radio history"] });
 const milestones = [
   ["2001", "The first signal of an idea", "The Diocese of Arua begins the work of establishing a community radio station with Fr. Tonino Pasolini and Ms. Sherry Meyer."],
   ["2004", "Radio Pacis goes on air", "Testing begins in October on 90.9 FM. Radio Pacis officially launches on 26 November from the new Arua Diocese Media Centre."],

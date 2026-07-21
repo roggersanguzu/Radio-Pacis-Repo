@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Awards & Recognition" };
+export const metadata: Metadata = pageMetadata({ title: "Awards and Recognition", description: "See the regional and international awards earned by Radio Pacis for broadcasting, journalism, sustainability and service.", path: "/about/awards", keywords: ["Radio Pacis awards", "Uganda radio awards"] });
 const awards = [
   ["BBC", "Best New Radio Station in Africa", "2007", "Recognised for excellence, originality and service during the station's first years on air."],
   ["Energy Globe", "Solar Prize", "International", "Honoured for using photovoltaic power to reduce costs and advance renewable energy in rural Uganda."],

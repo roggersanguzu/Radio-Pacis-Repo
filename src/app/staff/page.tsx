@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { StaffDirectory, type StaffMember } from "@/components/staff-directory";
 import { getPublishedContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Our Staff" };
+export const metadata: Metadata = pageMetadata({ title: "Radio Pacis Staff", description: "Meet the presenters, journalists, producers, technicians and leaders serving Radio Pacis audiences across Northern Uganda.", path: "/staff", keywords: ["Radio Pacis presenters", "Radio Pacis staff", "Uganda radio journalists"] });
 const fallback: StaffMember[] = [
   { id: "charles", name: "Msgr. Charles Idraku", role: "Director", bio: "Provides leadership across all Radio Pacis frequencies." },
   { id: "tonino", name: "Fr. Tonino Pasolini", role: "Founder", bio: "Comboni missionary and first Director of Radio Pacis." },

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "About Us", description: "Discover the mission, values and community impact of Radio Pacis." };
+export const metadata: Metadata = pageMetadata({ title: "About Radio Pacis", description: "Discover the mission, Catholic identity, values and community impact of Radio Pacis across West Nile and Northern Uganda.", path: "/about", keywords: ["About Radio Pacis", "Catholic Diocese of Arua", "community radio Uganda"] });
 
 export default function AboutPage() {
   return <><PageHero eyebrow="About us" title="Broadcasting peace. Building community." description="A community radio network founded by the Catholic Diocese of Arua and shaped by the voices of Northern Uganda." />
