@@ -242,45 +242,67 @@ export const programmes = [
 
 export const newsItems = [
   {
-    category: "Community",
-    title: "Radio that listens: building peace through every conversation",
+    category: "Environment",
+    title: "Stakeholders in West Nile welcome launch of National Cleaning Days",
     excerpt:
-      "Across West Nile, our reporters bring local voices into the conversations that shape everyday life.",
-    date: "20 July 2026",
+      "Environment officers and NEMA in Arua City have welcomed the newly mandated National Cleaning Days (NACDs) initiative to promote community sanitation across West Nile.",
+    date: "24 July 2026",
+    slug: "stakeholders-in-west-nile-welcome-launch-of-national-cleaning-days",
   },
   {
-    category: "Faith",
-    title: "Celebrating visionary leadership across Arua Diocese",
+    category: "Arua",
+    title: "RDC faults Arua district over Shs1bn investment on untitled land",
     excerpt:
-      "Communities gathered in faith, gratitude and a shared commitment to service.",
-    date: "20 July 2026",
+      "Arua Resident District Commissioner (RDC) Gorre Goffin has challenged district leaders over committing significant public funds on land lacking land titles.",
+    date: "24 July 2026",
+    slug: "rdc-faults-arua-over-shs1bn-investment-on-untitled-land",
   },
   {
-    category: "Education",
-    title: "Young broadcasters find their voice at Radio Pacis",
+    category: "Legal & Justice",
+    title: "Uganda Law Society launches free legal support for Opit bus crash victims",
     excerpt:
-      "The candidate-mentor programme continues to prepare a new generation of community journalists.",
-    date: "18 July 2026",
+      "The Uganda Law Society (ULS) announced free legal aid representation for victims and affected families of the Opit bus tragedy during a briefing at Gulu Legal Aid Clinic.",
+    date: "24 July 2026",
+    slug: "uganda-law-society-launches-free-legal-support-for-opit-bus-crash-victims",
   },
   {
-    category: "Health",
-    title: "Community voices champion healthier families across West Nile",
+    category: "National",
+    title: "MPs receive Shs300 million car grant",
     excerpt:
-      "Local health workers and families share practical knowledge through conversations that reach listeners where they live.",
-    date: "17 July 2026",
+      "Members of Parliament received Shs300 million each as a parliamentary vehicle grant as lawmakers raise questions regarding statutory deductions.",
+    date: "24 July 2026",
+    slug: "mps-receive-shs300-million-car-grant-less-by-shs-15-million",
   },
   {
-    category: "Culture",
-    title: "Keeping local language, music and identity alive on air",
+    category: "Sports",
+    title: "Kitgum Taekwondo Club crowned champions at 2026 Northern Uganda Championship",
     excerpt:
-      "Artists and storytellers celebrate the traditions that connect generations throughout northern Uganda.",
-    date: "16 July 2026",
+      "Athletes from Kitgum Taekwondo Club emerged overall champions at the 2026 ITF Northern Uganda Championship held in Gulu City.",
+    date: "24 July 2026",
+    slug: "sports-kitgum-taekwondo-club-crowned-champions-at-2026-itf-northern-uganda-championship",
   },
   {
-    category: "Development",
-    title: "Listeners lead new conversations about opportunity and service",
+    category: "Acholi",
+    title: "Feature: Acholi hunger crisis deepens as local leaders call for support",
     excerpt:
-      "Radio Pacis brings citizens and community leaders together to discuss practical paths toward shared progress.",
-    date: "15 July 2026",
+      "Local district leadership across Pader and Gulu address pressing food security challenges affecting rural communities in Acholi sub-region.",
+    date: "24 July 2026",
+    slug: "feature-acholi-hunger-crisis-deepens",
+  },
+  {
+    category: "Governance",
+    title: "Engineers condemn 'theatre' in anti-corruption arrests, demand due process",
+    excerpt:
+      "The Uganda Institution of Professional Engineers (UIPE) calls for adherence to constitutional due process during anti-corruption investigations.",
+    date: "24 July 2026",
+    slug: "engineers-condemn-theatre-in-anti-corruption-arrests-demand-due-process",
+  },
+  {
+    category: "Economy",
+    title: "Musasizi tasks URBRA on regulation of Public Service Pension Scheme",
+    excerpt:
+      "Finance Minister Henry Musasizi tasks the Uganda Retirement Benefits Regulatory Authority on regulating the public service pension system.",
+    date: "24 July 2026",
+    slug: "musasizi-tasks-urbra-on-effective-regulation-of-public-service-pension-scheme",
   },
 ];

@@ -21,34 +21,43 @@ export function ScrollMotion() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const registered = new WeakSet<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -45px" });
+    let observer: IntersectionObserver | null = null;
+    let timer: NodeJS.Timeout | null = null;
 
-    const register = () => {
-      document.querySelectorAll(revealSelector).forEach((element, index) => {
-        if (registered.has(element)) return;
-        registered.add(element);
-        element.classList.add("motion-reveal");
-        (element as HTMLElement).style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 75}ms`);
-        observer.observe(element);
-      });
+    const init = () => {
+      document.documentElement.classList.add("js-ready");
+
+      const registered = new WeakSet<Element>();
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-revealed");
+            observer?.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -40px" }
+      );
+
+      const register = () => {
+        document.querySelectorAll(revealSelector).forEach((element) => {
+          if (registered.has(element)) return;
+          registered.add(element);
+          observer?.observe(element);
+        });
+      };
+
+      register();
     };
 
-    const frame = window.requestAnimationFrame(register);
-    const mutations = new MutationObserver(register);
-    mutations.observe(document.body, { childList: true, subtree: true });
+    // Safely defer scroll observation until after React hydration completes
+    timer = setTimeout(init, 300);
+
     return () => {
-      window.cancelAnimationFrame(frame);
-      mutations.disconnect();
-      observer.disconnect();
+      if (timer) clearTimeout(timer);
+      if (observer) observer.disconnect();
     };
   }, [pathname]);
 
