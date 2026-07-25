@@ -6,8 +6,10 @@ import { RadioStation } from "@/models/RadioStation";
 import { User } from "@/models/User";
 import { Subscriber } from "@/models/Subscriber";
 import { ScheduleEntry } from "@/models/ScheduleEntry";
+import { stations as fallbackStations } from "@/data/site";
+import latestNews from "../../latest-news.json";
 
-export async function getAdminStats() {
+async function getDatabaseAdminStats() {
   await connectDatabase();
   const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 6);
   const [published, drafts, newInquiries, totalInquiries, media, stations, users, subscribers, scheduleEntries, types, activity, recentContent, liveStations] = await Promise.all([
@@ -25,4 +27,52 @@ export async function getAdminStats() {
   const todaysSchedule = await ScheduleEntry.find({ day, active: true }).lean();
   const onAir = liveStations.map(station => { const show = todaysSchedule.find(entry => entry.frequency === station.frequency && (entry.endMinutes === 0 || entry.endMinutes <= entry.startMinutes ? nowMinutes >= entry.startMinutes || nowMinutes < entry.endMinutes : nowMinutes >= entry.startMinutes && nowMinutes < entry.endMinutes)); return { frequency: station.frequency, location: station.location, title: show?.title || "Live programming", start: show?.start || "Now", accent: station.accent }; });
   return JSON.parse(JSON.stringify({ published, drafts, newInquiries, totalInquiries, media, stations, users, subscribers, scheduleEntries, types, dailyActivity, recentContent, onAir }));
+}
+
+function getOfflineAdminStats() {
+  const dailyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    return {
+      date: date.toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" }),
+      label: date.toLocaleDateString("en-UG", { weekday: "short", timeZone: "Africa/Kampala" }),
+      count: 0,
+    };
+  });
+  return {
+    published: latestNews.length,
+    drafts: 0,
+    newInquiries: 0,
+    totalInquiries: 0,
+    media: 0,
+    stations: fallbackStations.length,
+    users: 1,
+    subscribers: 0,
+    scheduleEntries: 0,
+    types: [{ _id: "news", count: latestNews.length }],
+    dailyActivity,
+    recentContent: latestNews.slice(0, 5).map((item) => ({
+      _id: `wordpress-${item.id}`,
+      title: item.title,
+      type: "news",
+      status: "published",
+      createdAt: item.publishedAt,
+    })),
+    onAir: fallbackStations.map((station) => ({
+      frequency: station.frequency,
+      location: station.location,
+      title: station.show || "Live programming",
+      start: "Now",
+      accent: station.accent,
+    })),
+    databaseAvailable: false,
+  };
+}
+
+export async function getAdminStats() {
+  try {
+    return { ...(await getDatabaseAdminStats()), databaseAvailable: true };
+  } catch {
+    return getOfflineAdminStats();
+  }
 }

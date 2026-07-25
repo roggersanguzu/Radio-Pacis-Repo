@@ -7,6 +7,7 @@ export default async function AdminDashboard() {
   const maxActivity = Math.max(1, ...stats.dailyActivity.map((item: { count: number }) => item.count));
   const maxType = Math.max(1, ...stats.types.map((item: { count: number }) => item.count));
   return <main className="admin-main">
+    {!stats.databaseAvailable && <div className="admin-database-notice" role="status"><strong>Recovery mode</strong><span>The dashboard is showing cached Radio Pacis information while the database reconnects. Editing will resume automatically when Atlas is available.</span></div>}
     <div className="admin-page-heading"><div><span>Live operations</span><h1>Good day, {user?.name.split(" ")[0]}.</h1><p>Audience, editorial and broadcast activity at a glance.</p></div><Link className="admin-primary" href="/admin/content">+ Create content</Link></div>
     <section className="admin-stats">
       <Link href="/admin/content"><span>Published content</span><strong>{stats.published.toLocaleString()}</strong><small>{stats.drafts} drafts waiting</small></Link>

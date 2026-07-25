@@ -3,6 +3,31 @@ import { Content } from "@/models/Content";
 import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
 import { stations as fallbackStations, type Station } from "@/data/site";
+import latestNewsData from "../../latest-news.json";
+
+type StaticNewsItem = (typeof latestNewsData)[number];
+
+function staticNews() {
+  return (latestNewsData as StaticNewsItem[]).map((item) => ({
+    _id: `wordpress-${item.id}`,
+    type: "news",
+    title: item.title,
+    slug: item.slug,
+    excerpt: item.excerpt,
+    body: item.body,
+    image: "",
+    category: item.category || "News",
+    status: "published",
+    publishedAt: item.publishedAt,
+    createdAt: item.publishedAt,
+    updatedAt: item.publishedAt,
+    metadata: {
+      wordpressId: item.id,
+      rawHtml: item.body,
+      sourceUrl: `https://www.radiopacis.org/${item.slug}/`,
+    },
+  }));
+}
 
 export type HeroSlide = {
   id: string;
@@ -83,7 +108,8 @@ export async function getSiteSettings() {
 }
 
 export async function getPublishedContent(type: string, limit = 0, skip = 0) {
-  if (!isDatabaseConfigured()) return [];
+  const fallback = type === "news" ? staticNews().slice(skip, limit ? skip + limit : undefined) : [];
+  if (!isDatabaseConfigured()) return fallback;
   try {
     await connectDatabase();
     const query = Content.find({ type, status: "published" })
@@ -96,7 +122,7 @@ export async function getPublishedContent(type: string, limit = 0, skip = 0) {
     if (limit) query.limit(limit);
     return JSON.parse(JSON.stringify(await query.lean()));
   } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -112,8 +138,30 @@ export type NewsSearch = {
 export async function searchPublishedNews(options: NewsSearch) {
   const page = Math.max(1, options.page || 1);
   const limit = Math.min(50, Math.max(6, options.limit || 18));
-  if (!isDatabaseConfigured())
-    return { items: [], total: 0, categories: [] as string[] };
+  const fallbackSearch = () => {
+    let items = staticNews();
+    const query = options.query?.trim().toLowerCase();
+    if (query)
+      items = items.filter((item) =>
+        [item.title, item.excerpt, item.body, item.category].some((value) =>
+          String(value || "").toLowerCase().includes(query),
+        ),
+      );
+    if (options.category)
+      items = items.filter((item) => item.category === options.category);
+    if (options.from)
+      items = items.filter((item) => new Date(item.publishedAt) >= new Date(`${options.from}T00:00:00+03:00`));
+    if (options.to)
+      items = items.filter((item) => new Date(item.publishedAt) <= new Date(`${options.to}T23:59:59+03:00`));
+    items.sort((a, b) => (new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()) * (options.sort === "oldest" ? -1 : 1));
+    const categories = [...new Set(staticNews().map((item) => item.category).filter(Boolean))].sort();
+    return {
+      items: items.slice((page - 1) * limit, page * limit),
+      total: items.length,
+      categories,
+    };
+  };
+  if (!isDatabaseConfigured()) return fallbackSearch();
   try {
     await connectDatabase();
     const filter: Record<string, unknown> = {
@@ -156,31 +204,33 @@ export async function searchPublishedNews(options: NewsSearch) {
       categories: categories.filter(Boolean).sort() as string[],
     };
   } catch {
-    return { items: [], total: 0, categories: [] as string[] };
+    return fallbackSearch();
   }
 }
 
 export async function countPublishedContent(type: string) {
-  if (!isDatabaseConfigured()) return 0;
+  if (!isDatabaseConfigured()) return type === "news" ? staticNews().length : 0;
   try {
     await connectDatabase();
     return Content.countDocuments({ type, status: "published" });
   } catch {
-    return 0;
+    return type === "news" ? staticNews().length : 0;
   }
 }
 
 export async function getPublishedContentBySlug(slug: string) {
-  if (!isDatabaseConfigured()) return null;
+  const fallback = staticNews().find((item) => item.slug === slug) || null;
+  if (!isDatabaseConfigured()) return fallback;
   try {
     await connectDatabase();
-    return JSON.parse(
+    const stored = JSON.parse(
       JSON.stringify(
         await Content.findOne({ slug, status: "published" }).lean(),
       ),
     );
+    return stored || fallback;
   } catch {
-    return null;
+    return fallback;
   }
 }
 
@@ -195,7 +245,8 @@ export type SitemapContentEntry = {
 export async function getPublishedSitemapEntries(
   type: string,
 ): Promise<SitemapContentEntry[]> {
-  if (!isDatabaseConfigured()) return [];
+  const fallback = type === "news" ? staticNews().map(({ slug, publishedAt, updatedAt }) => ({ slug, publishedAt, updatedAt })) : [];
+  if (!isDatabaseConfigured()) return fallback;
   try {
     await connectDatabase();
     const items = await Content.find({ type, status: "published" })
@@ -211,7 +262,7 @@ export async function getPublishedSitemapEntries(
       .lean();
     return JSON.parse(JSON.stringify(items)) as SitemapContentEntry[];
   } catch {
-    return [];
+    return fallback;
   }
 }
 

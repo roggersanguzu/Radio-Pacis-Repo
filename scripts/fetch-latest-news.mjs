@@ -23,8 +23,16 @@ const decode = (value) =>
     .trim();
 
 async function run() {
-  console.log(`[sync] Fetching latest posts from ${SOURCE} ...`);
-  const res = await fetch(`${SOURCE}/wp-json/wp/v2/posts?per_page=12&_embed=1`);
+  const from = process.env.NEWS_FROM || "2026-07-21";
+  const to = process.env.NEWS_TO || "2026-07-25";
+  const params = new URLSearchParams({
+    per_page: "100",
+    _embed: "1",
+    after: `${from}T00:00:00`,
+    before: `${to}T23:59:59`,
+  });
+  console.log(`[sync] Fetching posts from ${SOURCE} dated ${from} through ${to} ...`);
+  const res = await fetch(`${SOURCE}/wp-json/wp/v2/posts?${params}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const posts = await res.json();
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { navigation } from "@/data/site";
 import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
@@ -13,6 +13,19 @@ import type { defaultSettings } from "@/lib/content";
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   return (
     <header className="site-header">
@@ -80,7 +93,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
               onClick={() => setMenuOpen(!menuOpen)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              aria-label="Toggle navigation"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             >
               {menuOpen ? <CloseIcon /> : <MenuIcon />}
             </button>

@@ -12,7 +12,6 @@
     "db:schedule": "node scripts/seed-official-schedule.mjs",
     "db:podcasts": "node scripts/seed-podcasts.mjs",
     "db:ayiko": "node scripts/seed-ayiko-staff.mjs",
-    "db:carousel": "node scripts/seed-hero-carousel.mjs",
     "media:localize": "node scripts/localize-media.mjs"
   },
   "dependencies": {
@@ -23,7 +22,8 @@
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sanitize-html": "^2.17.6"
+    "sanitize-html": "^2.17.6",
+    "dotenv": "^16.0.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

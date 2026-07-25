@@ -40,6 +40,9 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
   const [handoff, setHandoff] = useState<InitialDraft | null>(initialDraft);
   const [editorType, setEditorType] = useState(initialDraft?.type || "news");
   const [audioPreview, setAudioPreview] = useState(initialDraft?.audioUrl || "");
+  const [imagePath, setImagePath] = useState("");
+  const [imageUploadProgress, setImageUploadProgress] = useState(0);
+  const [imageUploading, setImageUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -73,6 +76,40 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
     setHandoff(null);
     setEditorType("news");
     setAudioPreview("");
+    setImagePath("");
+    setImageUploadProgress(0);
+  }
+
+  function uploadImage(file?: File) {
+    if (!file) return;
+    setImageUploading(true);
+    setImageUploadProgress(0);
+    setMessage("");
+    const form = new FormData();
+    form.set("file", file);
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/admin/upload");
+    request.responseType = "json";
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) setImageUploadProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    request.onerror = () => {
+      setImageUploading(false);
+      setMessage("The image upload was interrupted. Please try again.");
+    };
+    request.onload = () => {
+      const data = request.response || {};
+      setImageUploading(false);
+      if (request.status >= 200 && request.status < 300) {
+        setImageUploadProgress(100);
+        setImagePath(data.url);
+        setMessage("Image upload complete. You can now submit the content.");
+      } else {
+        setImageUploadProgress(0);
+        setMessage(data.error || "Image upload failed.");
+      }
+    };
+    request.send(form);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -120,7 +157,7 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
   const quickTypes = [["", "All content", "A"], ["news", "News", "N"], ["podcast", "Podcasts", "P"], ["programme", "Programmes", "R"], ["staff", "Staff", "S"]] as const;
 
   return <>
-    <section className="content-command-hero"><div className="content-command-copy"><span><i /> Editorial system online</span><h1>Content command centre</h1><p>Plan, create and publish every Radio Pacis story, programme, podcast and staff profile from one focused workspace.</p><div><button className="admin-primary" onClick={() => { setEditing(null); setHandoff(null); setEditorType("news"); setAudioPreview(""); setEditorOpen(true); }}>+ Create new content</button><Link className="content-media-link" href="/admin/media">Open Media Studio →</Link></div></div><div className="content-command-metrics"><article><span>Database records</span><strong>{loading ? "—" : total.toLocaleString()}</strong><small>Across the current filter</small></article><article><span>Published here</span><strong>{loading ? "—" : publishedHere}</strong><small><i /> Publicly available</small></article><article><span>Drafts here</span><strong>{loading ? "—" : draftsHere}</strong><small>Awaiting editorial review</small></article><article><span>Podcast audio</span><strong>{loading ? "—" : podcastsHere}</strong><small>On this results page</small></article></div></section>
+    <section className="content-command-hero"><div className="content-command-copy"><span><i /> Editorial system online</span><h1>Content command centre</h1><p>Plan, create and publish every Radio Pacis story, programme, podcast and staff profile from one focused workspace.</p><div><button className="admin-primary" onClick={() => { setEditing(null); setHandoff(null); setEditorType("news"); setAudioPreview(""); setImagePath(""); setImageUploadProgress(0); setEditorOpen(true); }}>+ Create new content</button><Link className="content-media-link" href="/admin/media">Open Media Studio →</Link></div></div><div className="content-command-metrics"><article><span>Database records</span><strong>{loading ? "—" : total.toLocaleString()}</strong><small>Across the current filter</small></article><article><span>Published here</span><strong>{loading ? "—" : publishedHere}</strong><small><i /> Publicly available</small></article><article><span>Drafts here</span><strong>{loading ? "—" : draftsHere}</strong><small>Awaiting editorial review</small></article><article><span>Podcast audio</span><strong>{loading ? "—" : podcastsHere}</strong><small>On this results page</small></article></div></section>
     <section className="content-type-launcher"><header><div><span>Content spaces</span><h2>Jump into a publishing desk</h2></div><small>{typeFilter ? `Filtering ${contentTypes.find(([value]) => value === typeFilter)?.[1] || typeFilter}` : "Showing the complete library"}</small></header><div>{quickTypes.map(([value, label, mark]) => <button type="button" className={typeFilter === value ? "active" : ""} key={value || "all"} onClick={() => { setTypeFilter(value); setPage(1); }}><b>{mark}</b><span>{label}</span><i>→</i></button>)}</div></section>
     {editorOpen && <form className="admin-editor" onSubmit={save} key={editing?._id || (handoff ? "podcast-handoff" : "new")}>
       <div className={`admin-editor-title mode-${editorType}`}><div><span>{editing ? "Editing record" : "New editorial record"}</span><h2>{editing ? `Edit: ${editing.title}` : handoff ? "Create podcast episode" : "Create new content"}</h2></div><b>{editorLabel}</b></div>
@@ -132,12 +169,12 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
         <label>Category<input name="category" defaultValue={editing?.category} placeholder="Community, Faith, News…" /></label>
         {hasLocation && <label>Location<input name="location" defaultValue={editing?.location} placeholder="Arua, Gulu, Moyo…" /></label>}
         {isCareer && <label>Closing date<input name="closingDate" type="date" defaultValue={editing?.closingDate?.slice(0, 10)} /></label>}
-        {hasImage && <label className={isPodcast ? "wide" : ""}>Image path<input name="image" defaultValue={editing?.image} type="text" placeholder="/uploads/radio-pacis-image.webp" /></label>}
+        {hasImage && <section className={`admin-content-image-upload ${isPodcast ? "wide" : ""}`}><label>Image path<input name="image" value={imagePath} onChange={event => setImagePath(event.target.value)} type="text" placeholder="/uploads/image/radio-pacis-news.webp" /></label><label className="admin-image-picker"><span>{imageUploading ? "Uploading image…" : imagePath ? "Replace image" : "Choose news image"}</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={imageUploading} onChange={event => uploadImage(event.target.files?.[0])} /></label>{(imageUploading || imageUploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={imageUploadProgress}><div><span>{imageUploadProgress < 100 ? "Uploading image" : "Image ready for submission"}</span><strong>{imageUploadProgress}%</strong></div><i><b style={{ width: `${imageUploadProgress}%` }} /></i></div>}</section>}
         {isPodcast && <section className="admin-podcast-editor wide"><header><div><span>Episode audio</span><h3>Listen before publishing</h3></div><Link href="/admin/media">Record or upload different audio →</Link></header><div><label>Podcast audio path<input name="audioUrl" value={audioPreview} onChange={event => setAudioPreview(event.target.value)} type="text" placeholder="/uploads/audio/episode.mp3" required /></label><label>Podcast series<input name="series" defaultValue={editing?.metadata?.series || handoff?.series || "Radio Pacis Podcasts"} placeholder="Radio Pacis Podcasts" /></label></div>{previewableAudio ? <audio src={audioPreview} controls preload="metadata" /> : <p>{audioPreview ? "Enter a valid local Radio Pacis audio path to preview this episode." : "No audio attached yet. Record or upload the episode in Media Studio."}</p>}</section>}
         <label className="wide">Summary<textarea name="excerpt" rows={2} defaultValue={editing?.excerpt} /></label>
         <label className="wide">Full content<textarea name="body" rows={7} defaultValue={editing?.body} /></label>
       </div>
-      <div><button className="admin-primary" type="submit">{editing ? "Save changes" : "Create content"}</button><button className="admin-secondary" type="button" onClick={closeEditor}>Cancel</button></div>
+      <div><button className="admin-primary" type="submit" disabled={imageUploading}>{imageUploading ? `Uploading image… ${imageUploadProgress}%` : editing ? "Save changes" : "Create content"}</button><button className="admin-secondary" type="button" onClick={closeEditor}>Cancel</button></div>
     </form>}
     <p className="admin-flash">{message}</p>
     <div className="admin-content-tools advanced">
@@ -151,7 +188,7 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
         <span><i className={`content-type-mark type-${item.type}`}>{item.type.slice(0, 1).toUpperCase()}</i><span><strong>{item.title}</strong><small>{item.category || "General"}</small></span></span><span className={`admin-chip type-${item.type}`}>{item.type}</span>
         <span><i className="content-status-dot" /><select value={item.status} onChange={event => update(item._id, { status: event.target.value })} aria-label={`Status for ${item.title}`}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></span>
         <span><small>Last updated</small>{new Date(item.updatedAt).toLocaleDateString()}</span>
-        <span><button className="content-edit" onClick={() => { setEditing(item); setHandoff(null); setEditorType(item.type); setAudioPreview(item.metadata?.audioUrl || ""); setEditorOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button><button className="content-delete" onClick={() => remove(item._id)}>Delete</button></span>
+        <span><button className="content-edit" onClick={() => { setEditing(item); setHandoff(null); setEditorType(item.type); setAudioPreview(item.metadata?.audioUrl || ""); setImagePath(item.image || ""); setImageUploadProgress(0); setEditorOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button><button className="content-delete" onClick={() => remove(item._id)}>Delete</button></span>
       </div>)}
     </div>
     <div className="admin-pagination"><button disabled={page <= 1} onClick={() => setPage(value => value - 1)}>← Previous</button><span>Page {page} of {pages}</span><button disabled={page >= pages} onClick={() => setPage(value => value + 1)}>Next →</button></div>

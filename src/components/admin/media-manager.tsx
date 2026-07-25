@@ -23,6 +23,8 @@ function extensionFor(mimeType: string) {
 
 export function MediaManager() {
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [selectedFile, setSelectedFile] = useState("");
   const [result, setResult] = useState<UploadResult>({});
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -46,13 +48,20 @@ export function MediaManager() {
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setUploading(true);
+    setUploadProgress(0);
     setResult({});
-    const response = await fetch("/api/admin/upload", { method: "POST", body: new FormData(event.currentTarget) });
-    const data = await response.json();
-    setUploading(false);
-    setResult(response.ok ? { url: data.url, resourceType: data.resourceType } : { error: data.error });
-    if (response.ok) event.currentTarget.reset();
+    try {
+      const data = await uploadWithProgress(new FormData(form), setUploadProgress);
+      setResult({ url: data.url, resourceType: data.resourceType });
+      form.reset();
+      setSelectedFile("");
+    } catch (error) {
+      setResult({ error: error instanceof Error ? error.message : "Upload failed." });
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function startRecording() {
@@ -171,11 +180,40 @@ export function MediaManager() {
       </section>
       <section className="media-panel media-uploader">
         <header><b>02</b><div><span>Existing production</span><h2>Upload a podcast</h2><p>Bring in an episode from your phone, computer or recording studio.</p></div><span className="media-upload-symbol">↑</span></header>
-        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>Drop your episode here</strong><span>or tap to choose media</span><small>Maximum audio size: 80MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" required /></label><button className="admin-primary" disabled={uploading}>{uploading ? "Saving to the media library…" : "Upload podcast or media"}</button></form>
+        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>{selectedFile || "Drop your episode here"}</strong><span>{selectedFile ? "Ready to upload" : "or tap to choose media"}</span><small>Maximum audio size: 80MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={event => setSelectedFile(event.target.files?.[0]?.name || "")} required /></label>{(uploading || uploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div><span>{uploadProgress < 100 ? "Uploading media" : "Upload complete"}</span><strong>{uploadProgress}%</strong></div><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}<button className="admin-primary" disabled={uploading}>{uploading ? `Uploading… ${uploadProgress}%` : "Upload podcast or media"}</button></form>
         <div className="media-format-row"><span>MP3</span><span>M4A</span><span>OGG</span><span>WAV</span><span>WEBM</span><span>AAC</span><span>FLAC</span></div>
       </section>
     </div>
     {result.error && <p className="admin-error media-global-error">{result.error}</p>}
     {result.url && <div className={`media-result ${result.resourceType === "audio" ? "is-audio" : ""}`}>{result.resourceType === "audio" ? <audio src={result.url} controls /> : <img src={result.url} alt="Uploaded asset" />}<div><strong>{result.resourceType === "audio" ? "Podcast audio" : "Image"} saved in the app</strong><input value={result.url} readOnly onFocus={event => event.currentTarget.select()} /><div className="media-result-actions"><button className="admin-secondary" type="button" onClick={() => void copyPath()}>{copied ? "Path copied" : "Copy audio path"}</button>{result.resourceType === "audio" && <Link className="admin-primary" href={`/admin/content?type=podcast&audioUrl=${encodeURIComponent(result.url)}`}>Create podcast episode →</Link>}</div><small>The podcast editor will open with this audio already attached.</small></div></div>}
   </>;
+}
+
+function uploadWithProgress(
+  body: FormData,
+  onProgress: (progress: number) => void,
+) {
+  return new Promise<{ url: string; resourceType: "image" | "audio" }>(
+    (resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open("POST", "/api/admin/upload");
+      request.responseType = "json";
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+      request.onerror = () => reject(new Error("The upload was interrupted. Please check your connection and try again."));
+      request.onload = () => {
+        const data = request.response || {};
+        if (request.status >= 200 && request.status < 300) {
+          onProgress(100);
+          resolve(data);
+        } else {
+          reject(new Error(data.error || "Upload failed."));
+        }
+      };
+      request.send(body);
+    },
+  );
 }

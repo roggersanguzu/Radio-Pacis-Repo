@@ -10,6 +10,13 @@ export async function POST(request: Request) {
     await createSession(user);
     return NextResponse.json({ ok: true, user });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Login failed." }, { status: 503 });
+    console.error(
+      "Admin login service error",
+      error instanceof Error ? error.message : error,
+    );
+    return NextResponse.json(
+      { error: "The admin service is temporarily unavailable. Please try again shortly." },
+      { status: 503 },
+    );
   }
 }
