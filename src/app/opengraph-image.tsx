@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           width: "100%",
-          zIndex: 1,
+          position: "relative",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>

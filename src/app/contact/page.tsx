@@ -15,7 +15,8 @@ export const metadata: Metadata = pageMetadata({
     "Radio Pacis WhatsApp",
   ],
 });
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const { topic } = await searchParams;
   return (
     <>
       <PageHero
@@ -68,7 +69,7 @@ export default function ContactPage() {
           <div className="form-card">
             <h2>Send us a message</h2>
             <p>Fields marked by the browser as required must be completed.</p>
-            <ContactForm />
+            <ContactForm initialTopic={topic} />
           </div>
         </div>
       </section>

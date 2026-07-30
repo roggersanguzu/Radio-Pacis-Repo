@@ -5,7 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Radio Pacis Uganda",
     short_name: "Radio Pacis",
     description: "Live radio, trusted news and community programming from Northern Uganda.",
+    id: "/",
     start_url: "/",
+    scope: "/",
+    lang: "en-UG",
+    dir: "ltr",
     display: "standalone",
     background_color: "#f7f4ef",
     theme_color: "#b5182b",
@@ -14,7 +18,6 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/brand/radio-pacis-app-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/brand/radio-pacis-app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/radio-pacis-app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

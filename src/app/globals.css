@@ -1357,6 +1357,10 @@ html[data-theme="dark"] .theme-moon { display: none; }
 .platform-card > span { color: var(--red); font: 700 .64rem Georgia, serif; }
 .platform-card h3 { margin: 0 0 7px; font: 700 .88rem Georgia, serif; }.platform-card p { margin: 0; color: var(--ink-soft); font-size: .62rem; line-height: 1.45; }
 .platform-card svg { width: 16px; color: var(--ink-soft); transition: transform .25s, color .25s; }.platform-card:hover svg { color: var(--red); transform: translateX(3px); }
+.submission-note small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: .6rem; line-height: 1.5; }
+.request-fields { padding: 12px; border: 1px solid color-mix(in srgb, var(--red) 20%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, var(--red)); }
+.inquiry-details { margin: 14px 0; padding: 12px; border: 1px solid var(--admin-border); border-radius: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; background: var(--admin-bg); }
+.inquiry-details div { min-width: 0; }.inquiry-details dt { color: var(--admin-muted); font-size: .52rem; font-weight: 850; letter-spacing: .07em; text-transform: capitalize; }.inquiry-details dd { margin: 3px 0 0; overflow-wrap: anywhere; font-size: .68rem; font-weight: 750; }.inquiry-details a { color: var(--admin-primary); }
 
 @keyframes station-spin { to { transform: rotate(360deg); } }
 @keyframes listen-marquee { to { transform: translateX(-50%); } }

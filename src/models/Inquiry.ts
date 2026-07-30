@@ -7,6 +7,7 @@ const InquirySchema = new Schema({
   phone: String,
   topic: { type: String, default: "general", index: true },
   message: { type: String, required: true },
+  details: { type: Map, of: String, default: {} },
   status: { type: String, enum: ["new", "in_progress", "resolved", "spam"], default: "new", index: true },
   notes: String,
   assignedTo: { type: Schema.Types.ObjectId, ref: "User" },
