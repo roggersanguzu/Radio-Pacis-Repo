@@ -289,71 +289,48 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section news-section">
+      <section className="section listen-hub">
         <div className="container">
           <div className="section-heading split-heading">
             <div>
-              <span className="eyebrow">From our newsroom</span>
+              <span className="eyebrow">Choose your signal</span>
               <h2>
-                Stories that shape
+                Four frequencies.
                 <br />
-                <em>our community.</em>
+                <em>One connected community.</em>
               </h2>
             </div>
-            <Link className="text-link" href="/news">
-              View all stories
+            <Link className="text-link" href="/programmes/schedule">
+              See the full schedule
               <ArrowRight />
             </Link>
           </div>
-          <div className="news-grid">
-            {latestNews.map((item, index) => (
-              <article
-                className={`news-card ${index === 0 ? "featured" : ""}`}
-                key={item.title}
-              >
-                <div className={`news-visual news-visual-${index + 1}`}>
-                  {item.image && (
-                    <Image
-                      src={item.image}
-                      alt=""
-                      fill
-                      sizes={
-                        index === 0
-                          ? "(max-width: 900px) 100vw, 42vw"
-                          : "(max-width: 900px) 100vw, 27vw"
-                      }
-                    />
-                  )}
-                  <div className="card-image-shade" />
-                  <span>{item.category}</span>
-                  <div className="news-signal">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
+          <div className="station-cards">
+            {stations.map((station, index) => (
+              <a className="station-card" href="#listen-live" key={station.frequency}>
+                <div className="station-orbit" aria-hidden="true">
+                  <i /><i /><i />
+                  <span>{String(index + 1).padStart(2, "0")}</span>
                 </div>
-                <div className="news-copy">
-                  <div>
-                    <span>{item.date}</span>
-                    <span>4 min read</span>
-                  </div>
-                  <h3>
-                    <Link href={item.slug ? `/news/${item.slug}` : "/news"}>
-                      {item.title}
-                    </Link>
-                  </h3>
-                  <p>{item.excerpt}</p>
-                  <Link
-                    className="card-arrow"
-                    href={item.slug ? `/news/${item.slug}` : "/news"}
-                    aria-label={`Read ${item.title}`}
-                  >
-                    <ArrowRight />
-                  </Link>
+                <div className="station-card-copy">
+                  <span><i /> Live now · {station.location}</span>
+                  <strong>{station.frequency}</strong>
+                  <h3>{station.show}</h3>
+                  <p>{station.tagline}</p>
                 </div>
-              </article>
+                <span className="station-card-play"><PlayIcon /></span>
+              </a>
             ))}
+          </div>
+          <div className="listen-marquee" aria-label="Radio Pacis listening features">
+            <div>
+              {["Live radio", "Four stations", "Catch-up shows", "Local languages", "Community voices", "24/7 broadcast", "Live requests", "Northern Uganda"].map((item) => (
+                <span key={item}>{item}<i /></span>
+              ))}
+              {["Live radio", "Four stations", "Catch-up shows", "Local languages", "Community voices", "24/7 broadcast", "Live requests", "Northern Uganda"].map((item) => (
+                <span aria-hidden="true" key={`${item}-copy`}>{item}<i /></span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -493,6 +470,65 @@ export default async function Home() {
                   <span>{show.category}</span>
                   <h3>{show.title}</h3>
                   <p>{show.time}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section digital-section">
+        <div className="digital-glow" />
+        <div className="container digital-grid">
+          <div className="digital-copy">
+            <span className="eyebrow light">Radio, reimagined</span>
+            <h2>Everything you love.<br /><em>Always within reach.</em></h2>
+            <p>Live broadcasting, programmes on demand, community participation and trusted local voices — brought together in one digital home.</p>
+            <div className="digital-actions">
+              <Link className="button button-primary" href="/programmes/podcasts"><PlayIcon /> Listen again</Link>
+              <Link className="button button-ghost" href="/contact">Join the conversation <ArrowRight /></Link>
+            </div>
+          </div>
+          <div className="feature-console">
+            {[
+              ["01", "Catch-up radio", "Replay programmes and interviews whenever it suits you."],
+              ["02", "Live participation", "Request a song, send your story or speak to the studio."],
+              ["03", "Four local signals", "Switch between Arua, Nebbi, Gulu and Moyo in one tap."],
+              ["04", "Made for every screen", "A fast, accessible experience on mobile, tablet and desktop."],
+            ].map(([number, title, copy]) => (
+              <article key={number}>
+                <span>{number}</span>
+                <div><h3>{title}</h3><p>{copy}</p></div>
+                <ArrowRight />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section news-section">
+        <div className="container">
+          <div className="section-heading split-heading">
+            <div>
+              <span className="eyebrow">Latest from the newsroom</span>
+              <h2>Know what matters.<br /><em>Stay close to home.</em></h2>
+            </div>
+            <Link className="text-link" href="/news">View all stories <ArrowRight /></Link>
+          </div>
+          <div className="news-grid">
+            {latestNews.map((item, index) => (
+              <article className={`news-card ${index === 0 ? "featured" : ""}`} key={item.title}>
+                <div className={`news-visual news-visual-${index + 1}`}>
+                  {item.image && <Image src={item.image} alt="" fill sizes={index === 0 ? "(max-width: 900px) 100vw, 42vw" : "(max-width: 900px) 100vw, 27vw"} />}
+                  <div className="card-image-shade" />
+                  <span>{item.category}</span>
+                  <div className="news-signal"><i /><i /><i /><i /></div>
+                </div>
+                <div className="news-copy">
+                  <div><span>{item.date}</span><span>4 min read</span></div>
+                  <h3><Link href={item.slug ? `/news/${item.slug}` : "/news"}>{item.title}</Link></h3>
+                  <p>{item.excerpt}</p>
+                  <Link className="card-arrow" href={item.slug ? `/news/${item.slug}` : "/news"} aria-label={`Read ${item.title}`}><ArrowRight /></Link>
                 </div>
               </article>
             ))}

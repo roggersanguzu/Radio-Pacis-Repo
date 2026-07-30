@@ -15,7 +15,8 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    setMenuOpen(false);
+    const task = window.setTimeout(() => setMenuOpen(false), 0);
+    return () => window.clearTimeout(task);
   }, [pathname]);
 
   useEffect(() => {
