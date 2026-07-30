@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { InstallAppButton } from "@/components/install-app-button";
 import { newsItems, programmes } from "@/data/site";
 import {
   defaultHeroSlides,
@@ -533,7 +534,7 @@ export default async function Home() {
               ["Advertising", "Request a media kit", "/support#advertise", "14"],
               ["Sponsor partnerships", "Build a campaign", "/support#partner", "15"],
               ["Media library", "Manage station assets", "/admin/media", "16"],
-              ["Mobile web app", "Install from your browser", "/manifest.webmanifest", "17"],
+              ["Mobile web app", "Install from your browser", "/#install-app", "17"],
               ["Listener enquiries", "Join the conversation", "/contact", "18"],
               ["Audience overview", "Secure station insights", "/admin", "19"],
               ["Super admin centre", "Manage operations", "/admin/login", "20"],
@@ -545,6 +546,16 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="app-install-band" id="install-app">
+        <div className="container">
+          <div>
+            <span className="eyebrow">Radio Pacis on your device</span>
+            <h2>One tap from the voices you trust.</h2>
+          </div>
+          <InstallAppButton />
         </div>
       </section>
 

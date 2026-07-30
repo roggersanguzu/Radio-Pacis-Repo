@@ -1357,6 +1357,11 @@ html[data-theme="dark"] .theme-moon { display: none; }
 .platform-card > span { color: var(--red); font: 700 .64rem Georgia, serif; }
 .platform-card h3 { margin: 0 0 7px; font: 700 .88rem Georgia, serif; }.platform-card p { margin: 0; color: var(--ink-soft); font-size: .62rem; line-height: 1.45; }
 .platform-card svg { width: 16px; color: var(--ink-soft); transition: transform .25s, color .25s; }.platform-card:hover svg { color: var(--red); transform: translateX(3px); }
+.app-install-band { padding: 30px 0; border-block: 1px solid var(--line); background: var(--paper); }
+.app-install-band > .container { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+.app-install-band h2 { margin: 7px 0 0; font: 700 clamp(1.45rem, 2.5vw, 2.1rem) Georgia, serif; color: var(--ink); }
+.install-app-control { display: flex; align-items: center; gap: 16px; }.install-app-control p { max-width: 240px; margin: 0; color: var(--ink-soft); font-size: .65rem; line-height: 1.45; }
+.install-app-control button:disabled { opacity: .68; cursor: default; }
 .submission-note small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: .6rem; line-height: 1.5; }
 .request-fields { padding: 12px; border: 1px solid color-mix(in srgb, var(--red) 20%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, var(--red)); }
 .inquiry-details { margin: 14px 0; padding: 12px; border: 1px solid var(--admin-border); border-radius: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; background: var(--admin-bg); }
@@ -1386,6 +1391,8 @@ html[data-theme="dark"] .theme-moon { display: none; }
   .platform-card { min-height: 118px; grid-template-columns: 20px 1fr; padding: 14px 12px; gap: 7px; }
   .platform-card > svg { display: none; }
   .heading-note { margin-top: 16px; }
+  .app-install-band > .container, .install-app-control { align-items: stretch; flex-direction: column; gap: 14px; }
+  .install-app-control p { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .station-orbit i, .listen-marquee > div, .digital-glow { animation: none !important; }
