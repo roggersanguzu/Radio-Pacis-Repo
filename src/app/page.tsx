@@ -468,7 +468,7 @@ export default async function Home() {
                 </div>
                 <div className="show-copy">
                   <span>{show.category}</span>
-                  <h3>{show.title}</h3>
+                  <h3><Link href="/programmes">{show.title}</Link></h3>
                   <p>{show.time}</p>
                 </div>
               </article>
@@ -491,16 +491,58 @@ export default async function Home() {
           </div>
           <div className="feature-console">
             {[
-              ["01", "Catch-up radio", "Replay programmes and interviews whenever it suits you."],
-              ["02", "Live participation", "Request a song, send your story or speak to the studio."],
-              ["03", "Four local signals", "Switch between Arua, Nebbi, Gulu and Moyo in one tap."],
-              ["04", "Made for every screen", "A fast, accessible experience on mobile, tablet and desktop."],
-            ].map(([number, title, copy]) => (
-              <article key={number}>
+              ["01", "Catch-up radio", "Replay programmes and interviews whenever it suits you.", "/programmes/podcasts"],
+              ["02", "Live participation", "Request a song, send your story or speak to the studio.", "/contact"],
+              ["03", "Four local signals", "Switch between Arua, Nebbi, Gulu and Moyo in one tap.", "#listen-live"],
+              ["04", "Made for every screen", "A fast, accessible experience on mobile, tablet and desktop.", "/programmes"],
+            ].map(([number, title, copy, href]) => (
+              <Link href={href} key={number}>
                 <span>{number}</span>
                 <div><h3>{title}</h3><p>{copy}</p></div>
                 <ArrowRight />
-              </article>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section platform-section" id="digital-platform">
+        <div className="container">
+          <div className="section-heading split-heading compact-heading">
+            <div>
+              <span className="eyebrow">Your complete radio platform</span>
+              <h2>More ways to listen,<br /><em>connect and participate.</em></h2>
+            </div>
+            <p className="heading-note">Explore 20 working entry points across the public website and secure station operations.</p>
+          </div>
+          <div className="platform-grid">
+            {[
+              ["Live streaming", "Listen now", "#listen-live", "01"],
+              ["Multi-station radio", "Four regional signals", "#listen-live", "02"],
+              ["Weekly scheduling", "Plan your listening", "/programmes/schedule", "03"],
+              ["Programme directory", "Browse every show", "/programmes", "04"],
+              ["Podcast management", "Audio on demand", "/programmes/podcasts", "05"],
+              ["Catch-up radio", "Replay missed stories", "/programmes/podcasts", "06"],
+              ["Presenter profiles", "Meet the voices", "/staff#on-air", "07"],
+              ["Song requests", "Message the studio", "/contact", "08"],
+              ["Voice submissions", "Send your contribution", "/contact", "09"],
+              ["Call queue access", "Reach the studio line", "/contact#studio-lines", "10"],
+              ["Breaking news", "Latest local updates", "/news", "11"],
+              ["Newsroom publishing", "Secure editorial tools", "/admin/content", "12"],
+              ["Event promotion", "Share an event", "/contact", "13"],
+              ["Advertising", "Request a media kit", "/support#advertise", "14"],
+              ["Sponsor partnerships", "Build a campaign", "/support#partner", "15"],
+              ["Media library", "Manage station assets", "/admin/media", "16"],
+              ["Mobile web app", "Install from your browser", "/manifest.webmanifest", "17"],
+              ["Listener enquiries", "Join the conversation", "/contact", "18"],
+              ["Audience overview", "Secure station insights", "/admin", "19"],
+              ["Super admin centre", "Manage operations", "/admin/login", "20"],
+            ].map(([title, description, href, number]) => (
+              <Link className="platform-card" href={href} key={number}>
+                <span>{number}</span>
+                <div><h3>{title}</h3><p>{description}</p></div>
+                <ArrowRight />
+              </Link>
             ))}
           </div>
         </div>
