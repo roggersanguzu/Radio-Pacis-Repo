@@ -454,7 +454,7 @@ export default async function Home() {
           </div>
           <div className="shows-grid">
             {featuredShows.map((show) => (
-              <article className="show-card" key={show.title}>
+              <Link className="show-card" href="/programmes" key={show.title} aria-label={`Explore ${show.title}`}>
                 <div className="show-image">
                   <Image
                     src={show.image}
@@ -463,16 +463,16 @@ export default async function Home() {
                     sizes="(max-width: 600px) 85vw, 25vw"
                   />
                   <span>{show.station}</span>
-                  <a href="#listen-live" aria-label={`Listen to ${show.title}`}>
+                  <span className="show-play">
                     <PlayIcon />
-                  </a>
+                  </span>
                 </div>
                 <div className="show-copy">
                   <span>{show.category}</span>
-                  <h3><Link href="/programmes">{show.title}</Link></h3>
+                  <h3>{show.title}</h3>
                   <p>{show.time}</p>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
@@ -570,20 +570,20 @@ export default async function Home() {
           </div>
           <div className="news-grid">
             {latestNews.map((item, index) => (
-              <article className={`news-card ${index === 0 ? "featured" : ""}`} key={item.title}>
+              <Link className={`news-card ${index === 0 ? "featured" : ""}`} href={item.slug ? `/news/${item.slug}` : "/news"} key={item.title} aria-label={`Read ${item.title}`}>
                 <div className={`news-visual news-visual-${index + 1}`}>
-                  {item.image && <Image src={item.image} alt="" fill sizes={index === 0 ? "(max-width: 900px) 100vw, 42vw" : "(max-width: 900px) 100vw, 27vw"} />}
-                  <div className="card-image-shade" />
-                  <span>{item.category}</span>
+                  <div className="editorial-orbit" aria-hidden="true"><i /><i /><b>{String(index + 1).padStart(2, "0")}</b></div>
+                  <span className="news-category">{item.category}</span>
+                  <strong className="news-art-title">Radio Pacis<br />Newsroom</strong>
                   <div className="news-signal"><i /><i /><i /><i /></div>
                 </div>
                 <div className="news-copy">
                   <div><span>{item.date}</span><span>4 min read</span></div>
-                  <h3><Link href={item.slug ? `/news/${item.slug}` : "/news"}>{item.title}</Link></h3>
+                  <h3>{item.title}</h3>
                   <p>{item.excerpt}</p>
-                  <Link className="card-arrow" href={item.slug ? `/news/${item.slug}` : "/news"} aria-label={`Read ${item.title}`}><ArrowRight /></Link>
+                  <span className="card-arrow"><ArrowRight /></span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>

@@ -21,11 +21,16 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   }, [menuOpen]);
 
   return (
@@ -102,6 +107,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
         </div>
       </div>
 
+      <button className={`menu-backdrop ${menuOpen ? "is-open" : ""}`} type="button" tabIndex={menuOpen ? 0 : -1} aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />
       <nav
         id="mobile-menu"
         className={`mobile-menu ${menuOpen ? "is-open" : ""}`}
