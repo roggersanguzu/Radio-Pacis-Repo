@@ -421,6 +421,18 @@ html[data-theme="dark"] .theme-moon { display: none; }
 .programme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
 .programme-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .programme-card > div { height: 210px; position: relative; overflow: hidden; background: var(--navy); }
+.programme-card .programme-cover.tone-0 { background: linear-gradient(135deg, #861529, #d43c4f); }
+.programme-card .programme-cover.tone-1 { background: linear-gradient(135deg, #193452, #3976a5); }
+.programme-card .programme-cover.tone-2 { background: linear-gradient(135deg, #80501c, #d38a31); }
+.programme-card .programme-cover.tone-3 { background: linear-gradient(135deg, #17584e, #31927b); }
+.programme-art { position: absolute; inset: 0; display: grid; place-items: center; color: white; isolation: isolate; }
+.programme-art::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .16; background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(135deg, #000, transparent 72%); }
+.programme-art i { position: absolute; width: 235px; height: 235px; right: -65px; top: -87px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; }
+.programme-art i:nth-child(2) { width: 150px; height: 150px; right: -21px; top: -45px; border-style: dashed; animation: station-spin 18s linear infinite; }
+.programme-art strong { font: 700 3.6rem Georgia, serif; letter-spacing: -.06em; text-shadow: 0 10px 30px rgba(0,0,0,.22); transition: transform .45s; }
+.programme-art small { position: absolute; left: 16px; bottom: 15px; color: rgba(255,255,255,.7); font-size: .52rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.programme-card:hover .programme-art strong { transform: scale(1.08) rotate(-2deg); }
+.programme-card:hover .programme-art i:nth-child(2) { animation-duration: 6s; }
 .programme-card img { object-fit: cover; transition: transform .45s; }
 .programme-card:hover img { transform: scale(1.04); }
 .programme-card > div > span { position: absolute; z-index: 2; top: 15px; left: 15px; padding: 6px 9px; background: var(--red); color: white; font-size: .64rem; font-weight: 800; }
