@@ -472,7 +472,7 @@ export default async function Home() {
           <div className="digital-copy">
             <span className="eyebrow light">Radio, reimagined</span>
             <h2>Everything you love.<br /><em>Always within reach.</em></h2>
-            <p>Live broadcasting, programmes on demand, community participation and trusted local voices — brought together in one digital home.</p>
+            <p>Live broadcasting, programmes on demand, community participation and trusted local voices, brought together in one digital home.</p>
             <div className="digital-actions">
               <Link className="button button-primary" href="/programmes/podcasts"><PlayIcon /> Listen again</Link>
               <Link className="button button-ghost" href="/contact">Join the conversation <ArrowRight /></Link>
