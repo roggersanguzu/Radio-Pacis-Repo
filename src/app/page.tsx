@@ -5,6 +5,7 @@ import { ArrowRight, HeadphonesIcon, PlayIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { InstallAppButton } from "@/components/install-app-button";
+import { StationCard } from "@/components/station-card";
 import { newsItems, programmes } from "@/data/site";
 import {
   defaultHeroSlides,
@@ -307,21 +308,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="station-cards">
-            {stations.map((station, index) => (
-              <a className="station-card" href="#listen-live" key={station.frequency}>
-                <div className="station-orbit" aria-hidden="true">
-                  <i /><i /><i />
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <div className="station-card-copy">
-                  <span><i /> Live now · {station.location}</span>
-                  <strong>{station.frequency}</strong>
-                  <h3>{station.show}</h3>
-                  <p>{station.tagline}</p>
-                </div>
-                <span className="station-card-play"><PlayIcon /></span>
-              </a>
-            ))}
+            {stations.map((station, index) => <StationCard station={station} index={index} key={station.frequency} />)}
           </div>
           <div className="listen-marquee" aria-label="Radio Pacis listening features">
             <div>

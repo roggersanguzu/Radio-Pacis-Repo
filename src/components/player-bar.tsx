@@ -49,6 +49,20 @@ export function PlayerBar({ initialStations = stations }: { initialStations?: St
   }, [stationIndex, playing]);
 
   useEffect(() => {
+    function handleStationSelection(event: Event) {
+      const frequency = (event as CustomEvent<{ frequency?: string }>).detail?.frequency;
+      const nextIndex = stationList.findIndex(item => item.frequency === frequency);
+      if (nextIndex < 0) return;
+      setStationIndex(nextIndex);
+      setResumePending(false);
+      setPlaying(true);
+    }
+
+    window.addEventListener("radio-pacis-select-station", handleStationSelection);
+    return () => window.removeEventListener("radio-pacis-select-station", handleStationSelection);
+  }, [stationList]);
+
+  useEffect(() => {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({ title: station.show, artist: `Radio Pacis ${station.frequency} · ${station.location}`, album: "Live Radio", artwork: [{ src: "/brand/radio-pacis-favicon.png", sizes: "512x512", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("play", () => void startPlayback());
