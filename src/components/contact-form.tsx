@@ -5,7 +5,6 @@ import { FormEvent, useState } from "react";
 const topics = [
   ["general", "General enquiry"],
   ["news", "News tip"],
-  ["song_request", "Song request"],
   ["voice_submission", "Voice contribution"],
   ["programme", "Programme feedback"],
   ["event", "Event promotion"],

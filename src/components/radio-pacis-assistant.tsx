@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, CloseIcon } from "./icons";
+import { useI18n } from "@/components/i18n-provider";
 
 type Source = { title: string; url: string };
 type Message = {
@@ -33,6 +34,7 @@ const suggestions = [
 ];
 
 export function RadioPacisAssistant() {
+  const { dictionary: t } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(welcomeMessages);
   const [draft, setDraft] = useState("");
@@ -83,7 +85,7 @@ export function RadioPacisAssistant() {
     setSending(true);
 
     try {
-      const response = await fetch("/api/assistant", {
+      const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -91,6 +93,7 @@ export function RadioPacisAssistant() {
             role,
             content: message,
           })),
+          locale: document.documentElement.lang || "en",
         }),
       });
       const data = (await response.json()) as {
@@ -184,9 +187,9 @@ export function RadioPacisAssistant() {
           </div>
           <div>
             <span>
-              <i /> Online
+              <i /> {t.assistant.online}
             </span>
-            <h2 id="pacis-assistant-title">Radio Pacis Assistant</h2>
+            <h2 id="pacis-assistant-title">{t.assistant.name}</h2>
             <small>Peace of Christ for all</small>
           </div>
           <button
@@ -249,7 +252,7 @@ export function RadioPacisAssistant() {
               />
               <div
                 className="assistant-typing"
-                aria-label="Radio Pacis Assistant is thinking"
+                aria-label={t.assistant.thinking}
               >
                 <i />
                 <i />
@@ -283,14 +286,14 @@ export function RadioPacisAssistant() {
             value={draft}
             onChange={(event) => setDraft(event.target.value.slice(0, 1500))}
             onKeyDown={handleKeyDown}
-            placeholder="Ask Radio Pacis Assistant…"
+            placeholder={t.assistant.placeholder}
             rows={1}
             disabled={sending}
           />
           <button
             type="submit"
             disabled={!draft.trim() || sending}
-            aria-label="Send message"
+            aria-label={t.assistant.send}
           >
             <ArrowRight />
           </button>

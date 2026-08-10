@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, WheelchairIcon } from "./icons";
 
-type TextSize = "default" | "large" | "xlarge";
+type TextSize = "default" | "plus10" | "plus20" | "plus30" | "plus40" | "plus50";
 type Preferences = {
   text: TextSize;
   contrast: boolean;
@@ -45,7 +45,7 @@ function applyPreferences(preferences: Preferences) {
 
 const options: Array<{ key: Exclude<keyof Preferences, "text">; label: string; description: string }> = [
   { key: "contrast", label: "High contrast", description: "Sharper colours and clearer boundaries" },
-  { key: "font", label: "Readable type", description: "Use a simple, highly legible font" },
+  { key: "font", label: "Dyslexia-friendly type", description: "Use a simple, highly legible sans-serif font" },
   { key: "links", label: "Emphasise links", description: "Underline links in page content" },
   { key: "spacing", label: "Text spacing", description: "Add room between letters, words and lines" },
   { key: "focus", label: "Strong focus", description: "Make keyboard focus easier to follow" },
@@ -139,7 +139,7 @@ export function AccessibilityMenu() {
           <fieldset className="accessibility-text-size">
             <legend>Text size</legend>
             <div>
-              {(["default", "large", "xlarge"] as TextSize[]).map((size, index) => (
+              {(["default", "plus10", "plus20", "plus30", "plus40", "plus50"] as TextSize[]).map((size, index) => (
                 <button
                   type="button"
                   className={preferences.text === size ? "active" : ""}
@@ -148,7 +148,7 @@ export function AccessibilityMenu() {
                   key={size}
                 >
                   <b style={{ fontSize: `${1 + index * 0.18}em` }}>A</b>
-                  <span>{size === "default" ? "Standard" : size === "large" ? "Large" : "Extra"}</span>
+                  <span>{size === "default" ? "100%" : `+${index * 10}%`}</span>
                 </button>
               ))}
             </div>

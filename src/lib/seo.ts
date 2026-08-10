@@ -7,6 +7,8 @@ export const siteName = "Radio Pacis";
 export const defaultDescription =
   "Listen live and follow trusted news, faith, education, culture and entertainment from Radio Pacis across Arua, Nebbi, Gulu, Moyo, West Nile and Northern Uganda.";
 export const defaultSocialImage = "/media/home/pacis-studio-wide.jpg";
+export const liveAudioUrl = "https://radiopacisuganda.radioca.st/stream";
+export const supportedLocales = ["en-UG"] as const;
 
 export function absoluteUrl(path = "/") {
   return new URL(path, `${siteUrl}/`).toString();
@@ -28,7 +30,6 @@ export function pageMetadata({
     title,
     description,
     keywords,
-    alternates: { canonical: url },
     openGraph: {
       type: "website",
       title,
@@ -44,6 +45,7 @@ export function pageMetadata({
           alt: "Radio Pacis broadcast studio",
         },
       ],
+      audio: [{ url: liveAudioUrl, type: "audio/mpeg" }],
     },
     twitter: {
       card: "summary_large_image",

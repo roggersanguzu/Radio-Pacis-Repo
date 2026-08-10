@@ -12,6 +12,9 @@ export type Station = {
   tagline: string;
   accent: string;
   stream: string;
+  presenter?: string;
+  artwork?: string;
+  streams?: { src: string; type: "audio/aac" | "audio/mpeg" | "application/vnd.apple.mpegurl" }[];
 };
 
 export const stations: Station[] = [
@@ -22,6 +25,10 @@ export const stations: Station[] = [
     tagline: "The pulse of West Nile",
     accent: "#e03a4e",
     stream: "https://radiopacisuganda.radioca.st/stream",
+    presenter: "Radio Pacis Arua",
+    streams: [
+      { src: "https://radiopacisuganda.radioca.st/stream", type: "audio/mpeg" },
+    ],
   },
   {
     frequency: "94.5 FM",
@@ -32,20 +39,28 @@ export const stations: Station[] = [
     stream: "https://radiopacisuganda2-radiopacisugand2.radioca.st/stream",
   },
   {
-    frequency: "101.4 FM",
+    frequency: "102.1 FM",
     location: "Gulu",
     show: "Captivation Zone",
     tagline: "Across Acholi sub-region",
     accent: "#45a477",
     stream: "https://radiopacisuganda3-radiopacisugand2.radioca.st/stream",
+    presenter: "Radio Pacis Gulu",
+    streams: [
+      { src: "https://radiopacisuganda3-radiopacisugand2.radioca.st/stream", type: "audio/mpeg" },
+    ],
   },
   {
-    frequency: "104.8 FM",
+    frequency: "101.4 FM",
     location: "Moyo",
     show: "Pacis Drive",
     tagline: "Connecting the borderlands",
     accent: "#5087d8",
     stream: "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream",
+    presenter: "Radio Pacis Moyo",
+    streams: [
+      { src: "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream", type: "audio/mpeg" },
+    ],
   },
 ];
 

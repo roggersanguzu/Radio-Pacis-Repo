@@ -3,7 +3,7 @@ import { connectDatabase, isDatabaseConfigured } from "@/lib/mongodb";
 import { Inquiry } from "@/models/Inquiry";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const allowedTopics = new Set(["general", "news", "song_request", "voice_submission", "programme", "event", "advertising", "partnership", "careers"]);
+const allowedTopics = new Set(["general", "news", "voice_submission", "programme", "event", "advertising", "partnership", "careers"]);
 
 export async function POST(request: Request) {
   try {

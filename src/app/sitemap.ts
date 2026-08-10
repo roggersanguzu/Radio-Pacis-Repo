@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedSitemapEntries } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
+import { locales } from "@/i18n/config";
 
 export const revalidate = 3600;
 
@@ -21,18 +22,20 @@ const publicRoutes = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const routes: MetadataRoute.Sitemap = publicRoutes.map(([path, priority, changeFrequency]) => ({
-    url: absoluteUrl(path),
+  const routes: MetadataRoute.Sitemap = locales.flatMap(locale => publicRoutes.map(([path, priority, changeFrequency]) => ({
+    url: absoluteUrl(`/${locale}${path === "/" ? "" : path}`),
     lastModified: now,
     changeFrequency,
     priority,
-  }));
+    alternates: { languages: Object.fromEntries(locales.map(code => [code, absoluteUrl(`/${code}${path === "/" ? "" : path}`)])) },
+  })));
   const stories = await getPublishedSitemapEntries("news");
-  return routes.concat(stories.map(story => ({
-    url: absoluteUrl(`/news/${encodeURIComponent(story.slug)}`),
+  return routes.concat(locales.flatMap(locale => stories.map(story => ({
+    url: absoluteUrl(`/${locale}/news/${encodeURIComponent(story.slug)}`),
     lastModified: new Date(story.updatedAt || story.publishedAt || now),
     changeFrequency: "monthly" as const,
     priority: story.featured ? 0.85 : 0.65,
     images: story.image ? [story.image.startsWith("http") ? story.image : absoluteUrl(story.image)] : undefined,
-  })));
+    alternates: { languages: Object.fromEntries(locales.map(code => [code, absoluteUrl(`/${code}/news/${encodeURIComponent(story.slug)}`)])) },
+  }))));
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
 import { connectDatabase } from "@/lib/mongodb";
 import { Content } from "@/models/Content";
+import { revalidatePath } from "next/cache";
 
 function slugify(value: string) { return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
 
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     const baseSlug = slugify(body.slug || body.title); let slug = baseSlug; let suffix = 1;
     while (await Content.exists({ slug })) slug = `${baseSlug}-${++suffix}`;
     const content = await Content.create({ ...body, slug, author: auth.session!.id, publishedAt: body.status === "published" ? new Date() : undefined });
+    for (const locale of ["en", "sw", "ar", "fr"]) { revalidatePath(`/${locale}`); revalidatePath(`/${locale}/news`); revalidatePath(`/${locale}/programmes`); revalidatePath(`/${locale}/programmes/podcasts`); }
     return NextResponse.json(content, { status: 201 });
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create content." }, { status: 400 }); }
 }
