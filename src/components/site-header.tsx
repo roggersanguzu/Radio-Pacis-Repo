@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { navigation } from "@/data/site";
 import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
@@ -12,13 +11,25 @@ import type { defaultSettings } from "@/lib/content";
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { useI18n } from "@/components/i18n-provider";
 import { OnAirBadge } from "@/components/nav/OnAirBadge";
+import { GlobalSearch } from "@/components/nav/GlobalSearch";
 
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   const pathname = usePathname();
   const { locale, dictionary: t } = useI18n();
   const localize = (href: string) => `/${locale}${href === "/" ? "" : href}`;
   const currentPath = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
-  const labels: Record<string, string> = { Home: t.nav.home, "About Us": t.nav.about, Staff: t.nav.staff, Programmes: t.nav.programmes, "Weekly Schedule": t.nav.schedule, Podcasts: t.nav.podcasts, Newsroom: t.nav.news, "Careers & Bids": t.nav.careers, "Support Us": t.nav.support, "Contact Us": t.nav.contact };
+  const groupLabels = {
+    listen: { en: "Listen", sw: "Sikiliza", ar: "استمع", fr: "Écouter" },
+    community: { en: "Community", sw: "Jamii", ar: "المجتمع", fr: "Communauté" },
+    more: { en: "More", sw: "Zaidi", ar: "المزيد", fr: "Plus" },
+  } as const;
+  const navItems = [
+    { label: t.nav.home, href: "/" },
+    { label: groupLabels.listen[locale], href: "/programmes", children: [{ label: t.nav.listen, href: "/#listen-live" }, { label: t.nav.programmes, href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
+    { label: t.nav.news, href: "/news" },
+    { label: groupLabels.community[locale], href: "/contact", children: [{ label: t.nav.contact, href: "/contact" }, { label: t.nav.staff, href: "/staff" }, { label: t.nav.support, href: "/support" }] },
+    { label: groupLabels.more[locale], href: "/about", children: [{ label: t.nav.about, href: "/about" }, { label: t.nav.careers, href: "/careers" }] },
+  ];
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -63,18 +74,18 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
           </Link>
 
           <nav className="desktop-nav" aria-label={t.nav.primary}>
-            {navigation.map((item) => {
+            {navItems.map((item) => {
               const active =
                 item.href === "/"
                   ? currentPath === "/"
-                  : currentPath.startsWith(item.href);
+                  : currentPath.startsWith(item.href) || item.children?.some(child => currentPath.startsWith(child.href)) === true;
               return (
                 <div
                   className={`nav-item ${active ? "is-active" : ""}`}
                   key={item.label}
                 >
                   <Link href={localize(item.href)}>
-                    {labels[item.label] || item.label}
+                    {item.label}
                     {item.children && <ChevronDown className="nav-chevron" />}
                   </Link>
                   {item.children && (
@@ -82,8 +93,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
                       <div className="dropdown-marker" />
                       {item.children.map((child) => (
                         <Link href={localize(child.href)} key={child.label}>
-                          <strong>{labels[child.label] || child.label}</strong>
-                          <span>{child.description}</span>
+                          <strong>{child.label}</strong>
                         </Link>
                       ))}
                     </div>
@@ -95,6 +105,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
 
           <div className="nav-actions">
             <OnAirBadge />
+            <GlobalSearch />
             <ThemeToggle />
             <AccessibilityMenu />
             <LanguageSwitcher />
@@ -123,11 +134,11 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
         aria-label={t.nav.mobile}
       >
         <div className="container">
-          {navigation.map((item) =>
+          {navItems.map((item) =>
             item.children ? (
               <details key={item.label} open={currentPath.startsWith(item.href)}>
                 <summary>
-                  {labels[item.label] || item.label}
+                  {item.label}
                   <ChevronDown />
                 </summary>
                 <Link className="mobile-parent-link" href={localize(item.href)} onClick={() => setMenuOpen(false)}>
@@ -135,13 +146,13 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
                 </Link>
                 {item.children.map((child) => (
                   <Link href={localize(child.href)} key={child.label} onClick={() => setMenuOpen(false)}>
-                    {labels[child.label] || child.label}
+                    {child.label}
                   </Link>
                 ))}
               </details>
             ) : (
               <Link className="mobile-home" href={localize(item.href)} key={item.label} onClick={() => setMenuOpen(false)}>
-                {labels[item.label] || item.label}
+                {item.label}
               </Link>
             ),
           )}
