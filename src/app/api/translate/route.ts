@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { isLocale, type Locale } from "@/i18n/config";
 
 const languageNames = { sw: "Kiswahili", ar: "Arabic", fr: "French" } as const;
+let openRouterUnavailableUntil = 0;
 
 async function translateWithOpenRouter(strings: string[], locale: Exclude<Locale, "en">) {
   const key = process.env.OPENROUTER_API_KEY;
-  if (!key) return null;
+  if (!key || Date.now() < openRouterUnavailableUntil) return null;
 
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -31,7 +32,10 @@ async function translateWithOpenRouter(strings: string[], locale: Exclude<Locale
     signal: AbortSignal.timeout(12_000),
   });
 
-  if (!response.ok) return null;
+  if (!response.ok) {
+    if (response.status === 402 || response.status === 429) openRouterUnavailableUntil = Date.now() + 5 * 60_000;
+    return null;
+  }
   const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
   const json = (data.choices?.[0]?.message?.content || "").match(/\{[\s\S]*\}/)?.[0];
   if (!json) return null;
