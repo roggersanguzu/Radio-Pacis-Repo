@@ -13,6 +13,7 @@ const fallback: Record<Locale, string> = {
   ar: "البحث المباشر عن الأخبار غير متاح مؤقتًا. ما زلت أستطيع المساعدة في محطات وجدول راديو باسيس.",
   fr: "La recherche d’actualités en direct est temporairement indisponible. Je peux toujours vous aider avec les stations et programmes de Radio Pacis.",
 };
+const assistantName = "Anguzu, Radio Pacis AI Assistant";
 function clean(value: unknown, max = 1500) { return String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
 async function retrieveWorldContext(query: string): Promise<TavilyResult[]> {
   if (!process.env.TAVILY_API_KEY) return [];
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     const sources = world.map(item => ({ title: item.title || "Source", url: item.url })).filter(item => item.url);
     const key = process.env.OPENROUTER_API_KEY;
     if (!key) return NextResponse.json({ answer: fallback[locale], sources, mode: "local" });
-    const prompt = `You are Pacis AI, an authoritative Radio Pacis Uganda broadcast assistant. Respond only in ${locale}. Label schedule and station data as OFFICIAL STATION INFORMATION. Label Tavily snippets as GENERAL NEWS CONTEXT. Never merge the two or invent facts. Be precise and cite URLs for general news.\nOFFICIAL STATION CONTEXT:\n${JSON.stringify(official)}\nGENERAL NEWS CONTEXT:\n${JSON.stringify(world)}`;
+    const prompt = `You are ${assistantName}, an authoritative Radio Pacis Uganda broadcast assistant. The chat interface has already displayed this exact opening: "Hi, I am Anguzu, Radio Pacis AI Assistant. How can I help you today? Ask me about Radio Pacis, our programmes, frequencies, news, Arua, or the world around us." Never use the retired Lugbara greeting and do not repeat the opening unless the user explicitly asks you to introduce yourself. Respond only in ${locale}. Label schedule and station data as OFFICIAL STATION INFORMATION. Label Tavily snippets as GENERAL NEWS CONTEXT. Never merge the two or invent facts. Be precise and cite URLs for general news.\nOFFICIAL STATION CONTEXT:\n${JSON.stringify(official)}\nGENERAL NEWS CONTEXT:\n${JSON.stringify(world)}`;
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://www.radiopacis.org", "X-Title": "Pacis AI" }, body: JSON.stringify({ model: "openai/gpt-4o-mini", messages: [{ role: "system", content: prompt }, ...messages], temperature: .25, max_tokens: 900 }), signal: AbortSignal.timeout(35_000) });
     if (!response.ok) return NextResponse.json({ answer: fallback[locale], sources: [], mode: "local" });
     const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };

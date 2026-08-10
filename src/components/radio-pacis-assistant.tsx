@@ -15,15 +15,9 @@ type Message = {
 
 const welcomeMessages: Message[] = [
   {
-    id: "welcome-lugbara",
+    id: "welcome",
     role: "assistant",
-    content: "Maru Anguzu i, ma Radio Pacis AI-Assistant ni",
-  },
-  {
-    id: "welcome-help",
-    role: "assistant",
-    content:
-      "How can I help you today? Ask me about Radio Pacis, our programmes, frequencies, news, Arua, or the world around us.",
+    content: "Hi, I am Anguzu, Radio Pacis AI Assistant. How can I help you today? Ask me about Radio Pacis, our programmes, frequencies, news, Arua, or the world around us.",
   },
 ];
 
