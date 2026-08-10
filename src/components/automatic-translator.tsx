@@ -7,14 +7,14 @@ export function AutomaticTranslator() {
   const { locale } = useI18n();
   useEffect(() => {
     if (locale === "en") return;
-    let cancelled = false; const cacheKey = `radio-pacis-translations:${locale}:v1`; let cache: Record<string, string> = {};
+    let cancelled = false; const cacheKey = `radio-pacis-translations:${locale}:v3`; let cache: Record<string, string> = {};
     try { cache = JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch {}
     async function translate() {
       const nodes: Text[] = []; const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let current: Node | null;
       while ((current = walker.nextNode())) { const node = current as Text; if (eligible(node)) nodes.push(node); }
       const unique = [...new Set(nodes.map(node => node.data.trim()).filter(value => !cache[value]))].slice(0, 180);
-      for (let index = 0; index < unique.length && !cancelled; index += 20) {
-        const batch = unique.slice(index, index + 20);
+      for (let index = 0; index < unique.length && !cancelled; index += 5) {
+        const batch = unique.slice(index, index + 5);
         try { const response = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale, strings: batch }) }); if (!response.ok) break; const data = await response.json() as { translations?: string[] }; batch.forEach((source, offset) => { if (data.translations?.[offset]) cache[source] = data.translations[offset]; }); try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch {} } catch { break; }
       }
       if (cancelled) return;
@@ -22,10 +22,7 @@ export function AutomaticTranslator() {
       document.documentElement.dataset.translationReady = "true";
     }
     const timer = window.setTimeout(() => void translate(), 40);
-    let mutationTimer: number | undefined;
-    const observer = new MutationObserver(() => { window.clearTimeout(mutationTimer); mutationTimer = window.setTimeout(() => void translate(), 350); });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => { cancelled = true; observer.disconnect(); window.clearTimeout(timer); window.clearTimeout(mutationTimer); };
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [locale]);
   return null;
 }
