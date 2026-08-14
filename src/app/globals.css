@@ -1719,6 +1719,24 @@ html[dir="rtl"] .player-bar { direction: rtl; }
 @media(max-width:1050px){.footer-worldclass .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.super-admin-grid,.footer-worldclass .footer-main{grid-template-columns:1fr}.footer-worldclass .footer-main{padding-block:48px 36px}.footer-worldclass .footer-bottom>.container{padding-block:18px;align-items:flex-start;flex-direction:column}.footer-worldclass .footer-bottom nav{flex-wrap:wrap}.admin-login-modal{padding:16px}.admin-login-modal-close{top:10px;right:10px}}@media(prefers-reduced-motion:reduce){.radio-pacis-spinner-mark>svg{animation-duration:3s}.footer-worldclass .footer-socials a{transition:none}}
 .admin-login-card .admin-remember{margin:4px 0 2px;display:flex;width:auto;align-items:center;justify-content:center;gap:8px}.admin-login-card .admin-remember input{width:15px;height:15px;margin:0;accent-color:var(--red)}.admin-login-card .admin-remember span{display:inline;text-align:center}
 
+/* The public audio player reserves space below body. Admin sign-in has no
+   player, so keep it locked to the visible viewport without that space. */
+html:has(.admin-login),body:has(.admin-login){width:100%;height:100%;min-height:100%;overflow:hidden;background:#0b1220}
+body:has(.admin-login){padding-bottom:0!important}
+.admin-login{width:100%;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;padding:clamp(10px,3vh,24px) 16px}
+.admin-login-card{max-height:calc(100dvh - clamp(20px,6vh,48px))}
+@media(max-height:650px){
+  .admin-login-card{padding:18px 22px}
+  .admin-login-brand>span{width:58px;height:58px}
+  .admin-login-brand strong{margin-top:6px;font-size:1.05rem}
+  .admin-login-intro h1{margin-top:7px;font-size:1.15rem}
+  .admin-login-intro p{margin-bottom:9px}
+  .admin-login-card label{margin:6px 0}
+  .admin-login-card input{height:37px}
+  .admin-login-card .admin-submit{height:39px;margin-top:6px}
+  .admin-login-card>a{margin-top:7px}
+}
+
 /* Five-item navigation and position-locked inline search */
 .site-header,.nav-shell,.nav-inner{max-width:100%}.nav-inner{grid-template-columns:minmax(145px,210px) minmax(0,1fr) minmax(0,auto)}.desktop-nav{flex-wrap:nowrap}.desktop-nav>.nav-item{flex:1 1 0;max-width:142px}.desktop-nav>.nav-item>a{width:100%;max-width:100%;padding-inline:clamp(6px,.75vw,12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav-actions{flex-wrap:nowrap;white-space:nowrap}.inline-global-search{position:relative;flex:0 0 40px;width:40px;min-width:40px;max-width:260px;overflow:visible;transition:width .28s cubic-bezier(.16,1,.3,1),flex-basis .28s cubic-bezier(.16,1,.3,1)}.inline-global-search.is-open{flex-basis:260px;width:260px}.inline-global-search>button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.inline-global-search>input{min-width:0}.inline-search-results{inset-inline-end:0;right:auto}.nav-actions:has(.inline-global-search.is-open)~*{min-width:0}
 
