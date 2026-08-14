@@ -5,14 +5,27 @@ import { Subscriber } from "@/models/Subscriber";
 export async function POST(request: Request) {
   try {
     const { email } = await request.json();
-    const normalized = String(email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+    const normalized = String(email || "")
+      .trim()
+      .toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))
+      return NextResponse.json(
+        { error: "Enter a valid email address." },
+        { status: 400 },
+      );
     if (isDatabaseConfigured()) {
       await connectDatabase();
-      await Subscriber.findOneAndUpdate({ email: normalized }, { email: normalized, status: "active" }, { upsert: true, returnDocument: "after" });
+      await Subscriber.findOneAndUpdate(
+        { email: normalized },
+        { email: normalized, status: "active" },
+        { upsert: true, returnDocument: "after" },
+      );
     }
     return NextResponse.json({ ok: true }, { status: 202 });
   } catch {
-    return NextResponse.json({ error: "The request could not be read." }, { status: 400 });
+    return NextResponse.json(
+      { error: "The request could not be read." },
+      { status: 400 },
+    );
   }
 }
