@@ -121,7 +121,7 @@ html[data-theme="dark"] .footer-brand img { mix-blend-mode: normal; border-radiu
 .dropdown span { display: block; margin-top: 3px; color: var(--ink-soft); font-size: .68rem; }
 ::selection { background: color-mix(in srgb, var(--red) 82%, black); color: white; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid color-mix(in srgb, var(--gold) 80%, white); outline-offset: 3px; }
-:where(a, button, summary, select, input[type="checkbox"], input[type="radio"], input[type="file"], .news-card, .show-card, .article-card, .programme-card, .staff-card, .award-card, .info-card, .support-grid article) { cursor: pointer; }
+:where(a, button, summary, select, input[type="checkbox"], input[type="radio"], input[type="file"], .news-card, .show-card, .article-card, .job-card, .support-grid article:has(> a)) { cursor: pointer; }
 :where(button, select, input):disabled { cursor: not-allowed; }
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea) { cursor: text; }
 .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: 10px; }
@@ -522,13 +522,14 @@ html[data-theme="dark"] .theme-moon { display: none; }
 .jobs-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 75px; }
 .jobs-layout > div:first-child h2 { margin: 12px 0; font-family: Georgia, serif; font-size: 3rem; line-height: 1.05; }
 .jobs-layout > div:first-child p { color: var(--ink-soft); }
-.job-list article { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px; border-top: 1px solid var(--line); }
-.job-list article:last-child { border-bottom: 1px solid var(--line); }
+.job-list .job-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px; border-top: 1px solid var(--line); color: inherit; transition: padding .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.job-list .job-card:last-child { border-bottom: 1px solid var(--line); }
+.job-list .job-card:hover,.job-list .job-card:focus-visible { padding-inline: 28px 20px; border-color: color-mix(in srgb,var(--red) 45%,var(--line)); background: color-mix(in srgb,var(--red) 5%,var(--paper)); box-shadow: inset 4px 0 var(--red); }
 .job-list span { color: var(--red); font-size: .6rem; text-transform: uppercase; font-weight: 800; letter-spacing: .1em; }
 .job-list h2 { margin: 5px 0 2px; font-family: Georgia, serif; font-size: 1.35rem; }
 .job-list p { margin: 0; color: var(--ink-soft); font-size: .72rem; }
-.job-list a { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; flex: none; }
-.job-list a:hover { background: var(--red); border-color: var(--red); color: white; }
+.job-card-arrow { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--ink); transition: background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease; }
+.job-card:hover .job-card-arrow,.job-card:focus-visible .job-card-arrow { transform: translateX(3px); background: var(--red); border-color: var(--red); color: white; }
 .job-list svg { width: 17px; }
 .tender-panel { padding: 50px; background: var(--navy); color: white; border-radius: 7px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .tender-panel h2 { margin: 10px 0; font-family: Georgia, serif; font-size: 2.5rem; }
@@ -536,6 +537,8 @@ html[data-theme="dark"] .theme-moon { display: none; }
 .tender-status { padding: 10px 15px; border: 1px solid rgba(255,255,255,.2); border-radius: 3px; color: #f0b15d; font-size: .67rem; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
 .support-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .support-grid article { padding: 35px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.support-grid article>a::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+.support-grid article:focus-within { transform:translateY(-5px); border-color:color-mix(in srgb,var(--red) 38%,var(--line)); box-shadow:0 18px 42px rgba(24,32,51,.13),0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent); }
 .support-icon { color: var(--red); font-family: Georgia, serif; font-size: 2rem; }
 .support-grid h2 { margin: 20px 0 8px; font-family: Georgia, serif; font-size: 1.7rem; }
 .support-grid p { min-height: 80px; color: var(--ink-soft); font-size: .84rem; }
