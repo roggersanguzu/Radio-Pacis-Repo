@@ -1595,9 +1595,12 @@ html[dir="rtl"] .player-bar { direction: rtl; }
 /* Mobile utilities: visible language and alerts, with Inclusion above the player. */
 @media (max-width: 620px) {
   .nav-inner { gap: 6px; }
-  .brand { width: 44px; min-width: 44px; height: 56px; padding: 0; flex: 0 0 44px; }
-  .brand img.brand-badge { width: 42px; height: 42px; }
-  .nav-actions { width: calc(100% - 50px); flex: 1 1 auto; justify-content: flex-end; gap: 5px; }
+  .brand { width: clamp(84px, 27vw, 112px); min-width: 84px; height: 56px; padding: 0; flex: 0 1 112px; gap: 4px; overflow: visible; }
+  .brand img.brand-badge { width: 35px; height: 35px; flex: 0 0 35px; }
+  .brand-wordmark { min-width: 0; display: block; overflow: visible; }
+  .brand-wordmark strong { font-size: clamp(.64rem, 2.6vw, .78rem); letter-spacing: -.055em; }
+  .brand-wordmark small { display: block; margin-top: 3px; overflow: visible; font-size: clamp(.29rem, 1.3vw, .36rem); line-height: 1.1; white-space: nowrap; }
+  .nav-actions { width: auto; min-width: 0; flex: 1 1 auto; justify-content: flex-end; gap: 4px; }
   .nav-actions .global-search-trigger,
   .nav-actions .notification-opt-in,
   .nav-actions .mobile-toggle { width: 34px; min-width: 34px; height: 34px; }
@@ -1614,12 +1617,17 @@ html[dir="rtl"] .player-bar { direction: rtl; }
 
 @media (max-width: 350px) {
   .container.nav-inner { padding-inline: 10px; }
-  .brand { width: 40px; min-width: 40px; flex-basis: 40px; }
-  .brand img.brand-badge { width: 38px; height: 38px; }
+  .brand { width: 82px; min-width: 82px; flex-basis: 82px; gap: 3px; }
+  .brand img.brand-badge { width: 31px; height: 31px; flex-basis: 31px; }
+  .brand-wordmark strong { font-size: .61rem; }
+  .brand-wordmark small { margin-top: 2px; font-size: .27rem; }
   .nav-actions { gap: 3px; }
-  .nav-actions .language-switcher { width: 82px; min-width: 82px; }
+  .nav-actions .global-search-trigger,
+  .nav-actions .notification-opt-in,
+  .nav-actions .mobile-toggle { width: 32px; min-width: 32px; height: 32px; }
+  .nav-actions .language-switcher { width: 76px; min-width: 76px; }
   .nav-actions .language-current { padding-inline: 6px 18px; gap: 3px; }
-  .nav-actions .language-current span { font-size: .54rem; }
+  .nav-actions .language-current span { font-size: .5rem; }
 }
 
 /* Public floating access stack and secure login modal */
