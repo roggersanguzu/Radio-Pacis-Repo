@@ -16,6 +16,7 @@ import {
 } from "@/lib/content";
 import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
+import { orderProgrammes } from "@/lib/programme-order";
 import { CloudinaryImage } from "@/components/cloudinary-image";
 import { PlatformIcon } from "@/components/platform-icon";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
@@ -70,7 +71,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       getSiteSettings(),
       getLiveStations(),
       getPublishedContent("news", 6, 0, locale),
-      getPublishedContent("programme", 4, 0, locale),
+      getPublishedContent("programme", 60, 0, locale),
     ]);
   const databaseNews: HomeNewsCard[] = dynamicNews
     .slice(0, 6)
@@ -112,7 +113,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     time: string;
     image: string;
   }[] = dynamicProgrammes.length
-    ? dynamicProgrammes
+    ? orderProgrammes(dynamicProgrammes)
         .slice(0, 4)
         .map(
           (item: {
@@ -128,7 +129,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             image: item.image || "/brand/radio-pacis-favicon.png",
           }),
         )
-    : programmes.slice(0, 4);
+    : orderProgrammes(programmes).slice(0, 4);
   const enabledHeroSlides = settings.heroSlides
     .filter(
       (slide: HeroSlide) =>
@@ -554,15 +555,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
           <div className="shows-grid">
             {featuredShows.map((show, index) => (
-              <Link className="show-card" href="/programmes" key={`${show.title}-${show.station}-${index}`} aria-label={`Explore ${show.title}`}>
-                <div className="show-image">
-                  <Image
-                    src={show.image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 600px) 85vw, 25vw"
-                  />
-                  <span>{show.station}</span>
+              <Link className={`show-card show-card-${index + 1}`} href="/programmes" key={`${show.title}-${show.station}-${index}`} aria-label={`Explore ${show.title}`}>
+                <div className={`show-image show-artwork show-tone-${index + 1}`} aria-hidden="true">
+                  <div className="show-artwork-orbit"><i /><i /><i /></div>
+                  <div className="show-artwork-signal"><i /><i /><i /><i /><i /></div>
+                  <strong>{String(index + 1).padStart(2, "0")}</strong>
+                  <span className="show-station">{show.station}</span>
                   <span className="show-play">
                     <PlayIcon />
                   </span>

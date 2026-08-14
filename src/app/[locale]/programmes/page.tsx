@@ -8,6 +8,7 @@ import { getPublishedContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { OptimisticBookmark } from "@/components/optimistic-bookmark";
 import { isLocale } from "@/i18n/config";
+import { orderProgrammes } from "@/lib/programme-order";
 
 export const metadata: Metadata = pageMetadata({
   title: "Radio Programmes",
@@ -56,9 +57,9 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
     : programmes.map((item, index) => ({ ...item, id: `fallback-${index}` }));
 
   // Older imports can contain the same programme more than once.
-  const shows = Array.from(
+  const shows = orderProgrammes(Array.from(
     new Map(mapped.map((show) => [show.title.trim().toLocaleLowerCase(), show])).values(),
-  );
+  ));
 
   return <>
     <PageHero
