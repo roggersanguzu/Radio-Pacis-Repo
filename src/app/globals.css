@@ -1820,8 +1820,8 @@ html:has(.admin-app),body:has(.admin-app){min-height:100%;background:#070a12}bod
 .shows-section .show-copy h3 { margin: 8px 0; color: color-mix(in srgb,var(--show-deep) 90%,#000); font-size: clamp(1.25rem,1.8vw,1.48rem); font-weight: 800; letter-spacing: -.02em; }
 .shows-section .show-copy p { color: color-mix(in srgb,var(--show-accent) 65%,#334155); font-weight: 850; text-transform: uppercase; letter-spacing: .08em; }
 
-/* Keep WhatsApp clear of the player and make homepage stories vertically scrollable. */
-.floating-access-stack { bottom: calc(152px + env(safe-area-inset-bottom)); }
+/* Keep the player, WhatsApp and AI assistant in a compact, collision-free stack. */
+.floating-access-stack { bottom: calc(104px + env(safe-area-inset-bottom)); }
 .news-section .news-grid { align-items: stretch; }
 .news-section .news-card,
 .news-section .news-card.featured { height: 100%; display: flex; flex-direction: column; }
@@ -1830,7 +1830,7 @@ html:has(.admin-app),body:has(.admin-app){min-height:100%;background:#070a12}bod
 .news-section .news-card .card-arrow { margin-top: auto; }
 
 @media (max-width: 767px) {
-  .floating-access-stack { right: 12px; bottom: calc(158px + env(safe-area-inset-bottom)); }
+  .floating-access-stack { right: 12px; bottom: calc(108px + env(safe-area-inset-bottom)); }
   .news-section .news-grid { width: 100%; display: grid; grid-template-columns: 1fr !important; gap: 16px; margin-right: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
   .news-section .news-card,
   .news-section .news-card.featured { width: 100%; max-width: none; min-width: 0; flex: none; scroll-snap-align: none; }
