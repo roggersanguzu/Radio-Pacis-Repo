@@ -45,7 +45,7 @@ export async function PATCH(request: Request) {
       contractUrl, datasetPackageUrl,
       deliveryNotes: String(body.deliveryNotes || "").slice(0, 3000),
       reviewedBy: { id: auth.session!.id, name: auth.session!.name },
-    }, { new: true, runValidators: true });
+    }, { returnDocument: "after", runValidators: true });
     return item ? NextResponse.json(item) : NextResponse.json({ error: "Data request not found." }, { status: 404 });
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Update failed." }, { status: 400 }); }
 }

@@ -99,7 +99,7 @@ export async function ingestLatestNews(options: { source?: string; limit?: numbe
       status: "published", publishedAt: new Date(post.date_gmt || post.date),
       metadata: { ...((existing?.metadata || {}) as object), wordpressId: post.id, sourceUrl, sourceGuid, sourceImage, sourceModifiedAt, ingestionSource: usingRest ? "wordpress-rest" : "html-crawl" },
     };
-    await NewsArticle.findOneAndUpdate({ $or: [{ sourceUrl }, { title }] }, { $set: { sourceUrl, sourceGuid, sourceId: String(post.id), sourceModifiedAt, title, slug: post.slug, excerpt, body: rawBody, category, publishedAt: new Date(post.date_gmt || post.date), sourceImage, cloudinaryImage: image, localizations, ingestionMethod: usingRest ? "wordpress-rest" : "html-crawl" } }, { upsert: true, new: true, runValidators: true });
+    await NewsArticle.findOneAndUpdate({ $or: [{ sourceUrl }, { title }] }, { $set: { sourceUrl, sourceGuid, sourceId: String(post.id), sourceModifiedAt, title, slug: post.slug, excerpt, body: rawBody, category, publishedAt: new Date(post.date_gmt || post.date), sourceImage, cloudinaryImage: image, localizations, ingestionMethod: usingRest ? "wordpress-rest" : "html-crawl" } }, { upsert: true, returnDocument: "after", runValidators: true });
     if (existing) { await Content.updateOne({ _id: existing._id }, { $set: update }); updated++; }
     else { await Content.create(update); created++; }
       } catch (error) {

@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     if (isDatabaseConfigured()) {
       await connectDatabase();
-      await Subscriber.findOneAndUpdate({ email: normalized }, { email: normalized, status: "active" }, { upsert: true, new: true });
+      await Subscriber.findOneAndUpdate({ email: normalized }, { email: normalized, status: "active" }, { upsert: true, returnDocument: "after" });
     }
     return NextResponse.json({ ok: true }, { status: 202 });
   } catch {

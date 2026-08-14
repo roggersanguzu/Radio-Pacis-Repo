@@ -37,7 +37,7 @@ export function AdvertTrackingCard({ compact = false, initialCode = "" }: { comp
   const appointmentLabel = appointment ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(appointment)) : "Awaiting confirmation";
 
   return <section className={`advert-tracking-card ${compact ? "compact" : ""}`} aria-labelledby="advert-tracker-title">
-    <div className="advert-tracker-intro"><span>APPLICATION &amp; ADVERT STATUS</span><h2 id="advert-tracker-title">Have you already submitted an advert?</h2><p>Enter your reference number to check its status.</p></div>
+    <div className="advert-tracker-intro"><span>APPLICATION &amp; ADVERT STATUS</span><h2 id="advert-tracker-title">Have you submitted an advert?</h2><p>Enter your reference number to check its status.</p></div>
     <form onSubmit={track} noValidate><label htmlFor="advert-reference">Reference Number</label><div className="advert-tracker-controls"><input id="advert-reference" value={code} onChange={event => setCode(formatReference(event.target.value))} placeholder="RP-AD-0008 or RP-LOVE-8942" inputMode="text" autoComplete="off" aria-describedby={error ? "advert-tracker-error" : undefined}/><button disabled={loading} type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>{loading ? "Checking…" : "Track Status"}</button></div></form>
     {error && <p className="tracker-error" id="advert-tracker-error" role="alert"><strong>Reference not found.</strong> {error}</p>}
     {result && <div className="advert-status-result" aria-live="polite"><header><span>Reference</span><strong>{result.trackingCode}</strong></header><ol>

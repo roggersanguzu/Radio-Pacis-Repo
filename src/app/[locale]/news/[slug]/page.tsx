@@ -10,11 +10,20 @@ import { BackButton } from "@/components/ui/BackButton";
 import { isLocale } from "@/i18n/config";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+function plainText(value: unknown) {
+  return sanitizeHtml(String(value || ""), { allowedTags: [], allowedAttributes: {} })
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#0?39;|&apos;|&#8217;/g, "'")
+    .replace(/&quot;|&#8220;|&#8221;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const item = await getPublishedContentBySlug(slug, isLocale(locale) ? locale : "en");
   if (!item || item.type !== "news") return { title: "Story not found", robots: { index: false, follow: false } };
-  const description = String(item.excerpt || `Read ${item.title} from the Radio Pacis Newsroom.`).slice(0, 180);
+  const description = plainText(item.excerpt || `Read ${item.title} from the Radio Pacis Newsroom.`).slice(0, 180);
   const image = item.image || "";
   const url = absoluteUrl(`/${locale}/news/${slug}`);
   const publishedTime = new Date(item.publishedAt || item.createdAt).toISOString();
@@ -65,6 +74,7 @@ export default async function StoryPage({ params }: Props) {
       },
     ],
   };
-  const richContent = sanitizeHtml(String(item.metadata?.rawHtml || ""), { allowedTags: ["p","div","span","br","h2","h3","h4","h5","ul","ol","li","strong","em","b","i","blockquote","a","figure","figcaption","img","video","audio","source","iframe"], allowedAttributes: { a: ["href","target","rel"], img: ["src","alt","width","height","loading"], video: ["src","controls","poster"], audio: ["src","controls"], source: ["src","type"], iframe: ["src","title","allow","allowfullscreen","width","height"] }, allowedSchemes: ["http","https","mailto"], allowedIframeHostnames: ["www.youtube.com","youtube.com","www.radiopacis.org"], transformTags: { a: (_tagName, attribs) => ({ tagName: "a", attribs: { ...attribs, rel: "noopener noreferrer" } }) } });
-  return <><JsonLd data={structuredData} /><PageHero eyebrow={item.category || "News"} title={item.title} description={`${date} · Radio Pacis Newsroom`} /><article className="content-section story-page"><div className="container"><BackButton label="Back to news" />{item.image && <div className="story-image"><Image src={item.image} alt={item.title} fill priority sizes="(max-width: 900px) 100vw, 900px" /></div>}<div className="story-body"><p className="story-lead">{item.excerpt}</p>{richContent ? <div className="story-rich" dangerouslySetInnerHTML={{ __html: richContent }} /> : String(item.body || "").split(/\n{2,}/).map((paragraph: string, index: number) => <p key={index}>{paragraph}</p>)}</div></div></article></>;
+  const richContent = sanitizeHtml(String(item.metadata?.rawHtml || item.body || ""), { allowedTags: ["p","div","span","br","h2","h3","h4","h5","ul","ol","li","strong","em","b","i","blockquote","a","figure","figcaption","img","video","audio","source","iframe"], allowedAttributes: { a: ["href","target","rel"], img: ["src","alt","width","height","loading"], video: ["src","controls","poster"], audio: ["src","controls"], source: ["src","type"], iframe: ["src","title","allow","allowfullscreen","width","height"] }, allowedSchemes: ["http","https","mailto"], allowedIframeHostnames: ["www.youtube.com","youtube.com","www.radiopacis.org"], transformTags: { a: (_tagName, attribs) => ({ tagName: "a", attribs: { ...attribs, rel: "noopener noreferrer" } }) } });
+  const excerpt = plainText(item.excerpt);
+  return <><JsonLd data={structuredData} /><PageHero eyebrow={plainText(item.category) || "News"} title={plainText(item.title)} description={`${date} · Radio Pacis Newsroom`} /><article className="content-section story-page"><div className="container"><BackButton label="Back to news" />{item.image && <div className="story-image"><Image src={item.image} alt={plainText(item.title)} fill priority sizes="(max-width: 900px) 100vw, 900px" /></div>}<div className="story-body">{excerpt && <p className="story-lead">{excerpt}</p>}{richContent ? <div className="story-rich" dangerouslySetInnerHTML={{ __html: richContent }} /> : <p>Article details are being prepared by the Radio Pacis Newsroom.</p>}</div></div></article></>;
 }
