@@ -116,7 +116,8 @@ export function AccessibilityMenu() {
         aria-controls="accessibility-panel"
       >
         <WheelchairIcon />
-        {adjusted && <span aria-hidden="true" />}
+        <b className="accessibility-trigger-label">Inclusion</b>
+        {adjusted && <span className="accessibility-adjusted-dot" aria-hidden="true" />}
       </button>
 
       <section
