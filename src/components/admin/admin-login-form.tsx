@@ -16,17 +16,25 @@ export function AdminLoginForm() {
     event.preventDefault();
     setLoading(true);
     setError("");
-    const form = new FormData(event.currentTarget);
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: form.get("email"), password: form.get("password"), remember: form.get("remember") === "on" })
-    });
-    const data = await response.json();
-    setLoading(false);
-    if (!response.ok) { setError(data.error || "Login failed."); return; }
-    router.push("/admin/overview");
-    router.refresh();
+    try {
+      const form = new FormData(event.currentTarget);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.get("email"), password: form.get("password"), remember: form.get("remember") === "on" })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Login failed.");
+        setLoading(false);
+        return;
+      }
+      // Keep one stable pending state until the authenticated page replaces this form.
+      router.replace("/admin/overview");
+    } catch {
+      setError("The admin service is temporarily unavailable. Please try again.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -44,7 +52,7 @@ export function AdminLoginForm() {
         <p>Enter your credentials to access the control panel.</p>
       </div>
 
-      <form onSubmit={login}>
+      <form onSubmit={login} aria-busy={loading}>
         <label>
           <span>Email address</span>
           <input name="email" type="email" autoComplete="email" required placeholder="admin@radiopacis.org" />
