@@ -6,3 +6,19 @@ export function optimizedCloudinaryUrl(publicIdOrUrl: string, width = 1200, clou
   if (!cloudName || publicIdOrUrl.startsWith("/") || /^https?:\/\//.test(publicIdOrUrl)) return publicIdOrUrl;
   return `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,c_limit,w_${width}/${publicIdOrUrl}`;
 }
+
+const localPodcastPath = /^\/(?:uploads|media)\/audio\/[a-zA-Z0-9._/-]+$/;
+
+export function isTrustedPodcastAudioUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const candidate = value.trim();
+  if (localPodcastPath.test(candidate)) return true;
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "https:"
+      && url.hostname === "res.cloudinary.com"
+      && /^\/[^/]+\/video\/upload\//.test(url.pathname);
+  } catch {
+    return false;
+  }
+}

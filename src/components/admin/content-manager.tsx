@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { isTrustedPodcastAudioUrl } from "@/lib/media-url";
 
 type Item = {
   _id: string;
@@ -48,6 +49,7 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
   const [imagePath, setImagePath] = useState("");
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
   const [imageUploading, setImageUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -121,18 +123,31 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
     event.preventDefault();
     const form = event.currentTarget;
     const body = Object.fromEntries(new FormData(form));
-    const response = await fetch(editing ? `/api/admin/content/${editing._id}` : "/api/admin/content", {
-      method: editing ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await response.json();
-    if (response.ok) {
+    setSaving(true);
+    setMessage(body.status === "published" ? "Publishing content…" : "Saving content…");
+    try {
+      const response = await fetch(editing ? `/api/admin/content/${editing._id}` : "/api/admin/content", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error || "The content could not be saved.");
+        return;
+      }
       form.reset();
       closeEditor();
-      setMessage(editing ? "Content updated successfully." : "Content created successfully.");
+      const podcast = body.type === "podcast";
+      setMessage(body.status === "published" ? `${podcast ? "Podcast" : "Content"} published successfully.` : editing ? "Content updated successfully." : "Content saved as a draft.");
+      if (podcast) setTypeFilter("podcast");
+      setPage(1);
       void load();
-    } else setMessage(data.error);
+    } catch {
+      setMessage("The publishing request was interrupted. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function update(id: string, changes: Record<string, unknown>) {
@@ -154,7 +169,7 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
   const isCareer = editorType === "career";
   const hasLocation = ["career", "programme", "announcement", "staff", "station"].includes(editorType);
   const hasImage = !["schedule", "station"].includes(editorType);
-  const previewableAudio = /^\/(?:uploads|media)\/audio\/[a-zA-Z0-9._/-]+$/.test(audioPreview);
+  const previewableAudio = isTrustedPodcastAudioUrl(audioPreview);
   const editorLabel = contentTypes.find(([value]) => value === editorType)?.[1] || "Content";
   const publishedHere = items.filter(item => item.status === "published").length;
   const podcastsHere = items.filter(item => item.type === "podcast").length;
@@ -174,13 +189,13 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
         {hasLocation && <label>Location<input name="location" defaultValue={editing?.location} placeholder="Arua, Gulu, Moyo…" /></label>}
         {isCareer && <label>Closing date<input name="closingDate" type="date" defaultValue={editing?.closingDate?.slice(0, 10)} /></label>}
         {hasImage && <section className={`admin-content-image-upload ${isPodcast ? "wide" : ""}`}><label>Image path<input name="image" value={imagePath} onChange={event => setImagePath(event.target.value)} type="text" placeholder="/uploads/image/radio-pacis-news.webp" /></label><label className="admin-image-picker"><span>{imageUploading ? "Uploading image…" : imagePath ? "Replace image" : "Choose news image"}</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={imageUploading} onChange={event => uploadImage(event.target.files?.[0])} /></label>{(imageUploading || imageUploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={imageUploadProgress}><div><span>{imageUploadProgress < 100 ? "Uploading image" : "Image ready for submission"}</span><strong>{imageUploadProgress}%</strong></div><i><b style={{ width: `${imageUploadProgress}%` }} /></i></div>}</section>}
-        {isPodcast && <section className="admin-podcast-editor wide"><header><div><span>Episode audio</span><h3>Listen before publishing</h3></div><Link href="/admin/media">Record or upload different audio →</Link></header><div><label>Podcast audio path<input name="audioUrl" value={audioPreview} onChange={event => setAudioPreview(event.target.value)} type="text" placeholder="/uploads/audio/episode.mp3" required /></label><label>Podcast series<input name="series" defaultValue={editing?.metadata?.series || handoff?.series || "Radio Pacis Podcasts"} placeholder="Radio Pacis Podcasts" /></label></div>{previewableAudio ? <audio src={audioPreview} controls preload="metadata" /> : <p>{audioPreview ? "Enter a valid local Radio Pacis audio path to preview this episode." : "No audio attached yet. Record or upload the episode in Media Studio."}</p>}</section>}
+        {isPodcast && <section className="admin-podcast-editor wide"><header><div><span>Episode audio</span><h3>Listen before publishing</h3></div><Link href="/admin/media">Record or upload different audio →</Link></header><div><label>Podcast audio path<input name="audioUrl" value={audioPreview} onChange={event => setAudioPreview(event.target.value)} type="text" placeholder="/uploads/audio/episode.mp3" required /></label><label>Podcast series<input name="series" defaultValue={editing?.metadata?.series || handoff?.series || "Radio Pacis Podcasts"} placeholder="Radio Pacis Podcasts" /></label></div>{previewableAudio ? <audio src={audioPreview} controls preload="metadata" /> : <p>{audioPreview ? "Use audio uploaded through the Radio Pacis Media Studio." : "No audio attached yet. Record or upload the episode in Media Studio."}</p>}</section>}
         <label className="wide">Summary<textarea name="excerpt" rows={2} defaultValue={editing?.excerpt} /></label>
         <label className="wide">Full content<textarea name="body" rows={7} defaultValue={editing?.body} /></label>
         {editorType === "announcement" && <><label>Display placement<select name="displayPlacement" defaultValue={editing?.displayPlacement || "none"}><option value="none">Standard announcement</option><option value="breaking_banner">Breaking-news banner</option><option value="homepage_popup">Homepage popup</option><option value="daily_greeting">Daily greeting</option></select></label><label>Display from<input name="startsAt" type="datetime-local" defaultValue={editing?.startsAt?.slice(0,16)} /></label><label>Display until<input name="endsAt" type="datetime-local" defaultValue={editing?.endsAt?.slice(0,16)} /></label></>}
         {editorType === "programme" && <><label>Presenter assignment<input name="presenter" defaultValue={editing?.presenter} /></label><label>Streaming link<input name="streamUrl" type="url" defaultValue={editing?.streamUrl} /></label></>}
       </div>
-      <div><button className="admin-primary" type="submit" disabled={imageUploading}>{imageUploading ? `Uploading image… ${imageUploadProgress}%` : editing ? "Save changes" : "Create content"}</button><button className="admin-secondary" type="button" onClick={closeEditor}>Cancel</button></div>
+      <div><button className="admin-primary" type="submit" disabled={imageUploading || saving}>{imageUploading ? `Uploading image… ${imageUploadProgress}%` : saving ? "Publishing…" : editing ? "Save changes" : "Create content"}</button><button className="admin-secondary" type="button" disabled={saving} onClick={closeEditor}>Cancel</button></div>
     </form>}
     <p className="admin-flash">{message}</p>
     <div className="admin-content-tools advanced">

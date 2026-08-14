@@ -22,8 +22,14 @@ export async function POST(request: Request) {
       stream.end(buffer);
     });
     const url = uploaded.secure_url;
-    await connectDatabase();
-    await MediaAsset.create({ sourceUrl: url, cloudinaryUrl: url, publicId: uploaded.public_id, resourceType, format: uploaded.format || extension, bytes: uploaded.bytes, width: uploaded.width, height: uploaded.height, contexts: ["admin-upload"], migratedAt: new Date() });
-    return NextResponse.json({ url, publicId: uploaded.public_id, resourceType });
+    let assetRecorded = true;
+    try {
+      await connectDatabase();
+      await MediaAsset.create({ sourceUrl: url, cloudinaryUrl: url, publicId: uploaded.public_id, resourceType, format: uploaded.format || extension, bytes: uploaded.bytes, width: uploaded.width, height: uploaded.height, contexts: ["admin-upload"], migratedAt: new Date() });
+    } catch (error) {
+      assetRecorded = false;
+      console.error("Uploaded media could not be added to the media catalog", error instanceof Error ? error.message : error);
+    }
+    return NextResponse.json({ url, publicId: uploaded.public_id, resourceType, assetRecorded });
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Upload failed." }, { status: 503 }); }
 }
