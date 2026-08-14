@@ -11,5 +11,6 @@ const ListenerReactionSchema = new Schema({
   createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 7, index: true },
 });
 ListenerReactionSchema.index({ station: 1, createdAt: -1 });
+ListenerReactionSchema.index({ station: 1, deviceTokenHash: 1, createdAt: -1 });
 ListenerReactionSchema.index({ station: 1, sessionId: 1, deviceTokenHash: 1 }, { unique: true });
 export const ListenerReaction = models.ListenerReaction || model("ListenerReaction", ListenerReactionSchema);
