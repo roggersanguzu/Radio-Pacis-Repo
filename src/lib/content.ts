@@ -2,7 +2,7 @@ import { connectDatabase, isDatabaseConfigured } from "./mongodb";
 import { Content } from "@/models/Content";
 import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
-import { stations as fallbackStations, type Station } from "@/data/site";
+import { stations as fallbackStations, type Station, withOfficialStationStream } from "@/data/site";
 import latestNewsData from "../../latest-news.json";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { localizeDocument } from "@/lib/translation";
@@ -320,14 +320,15 @@ export async function getPublishedSitemapEntries(
 
 export async function getLiveStations(): Promise<Station[]> {
   const withCloudinaryLogos = async (stations: Station[]) => {
+    const correctlyMappedStations = stations.map(withOfficialStationStream);
     try {
       const assets = await getCloudinaryFolderAssets(cloudinaryFolders.stationLogos, 20);
-      return stations.map(station => {
+      return correctlyMappedStations.map(station => {
         const location = station.location.toLowerCase().replace(/[^a-z0-9]+/g, "-");
         const asset = assets.find(candidate => candidate.publicId.toLowerCase().split("/").pop()?.includes(location));
         return asset ? { ...station, artwork: asset.url } : station;
       });
-    } catch { return stations; }
+    } catch { return correctlyMappedStations; }
   };
   if (!isDatabaseConfigured()) return withCloudinaryLogos(fallbackStations);
   try {
@@ -339,6 +340,6 @@ export async function getLiveStations(): Promise<Station[]> {
       ? withCloudinaryLogos(JSON.parse(JSON.stringify(items)) as Station[])
       : withCloudinaryLogos(fallbackStations);
   } catch {
-    return fallbackStations;
+    return withCloudinaryLogos(fallbackStations);
   }
 }

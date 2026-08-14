@@ -17,6 +17,27 @@ export type Station = {
   streams?: { src: string; type: "audio/aac" | "audio/mpeg" | "application/vnd.apple.mpegurl" }[];
 };
 
+/**
+ * Canonical Radio Pacis streams, verified against the station's official site
+ * and the ICY identity returned by each streaming server.
+ */
+export const officialStationStreams: Readonly<Record<string, string>> = {
+  "90.9 FM": "https://radiopacisuganda.radioca.st/stream",
+  "94.5 FM": "https://radiopacisuganda2-radiopacisugand2.radioca.st/stream",
+  "101.4 FM": "https://radiopacisuganda3-radiopacisugand2.radioca.st/stream",
+  "104.8 FM": "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream",
+};
+
+export function withOfficialStationStream(station: Station): Station {
+  const stream = officialStationStreams[station.frequency];
+  if (!stream) return station;
+  return {
+    ...station,
+    stream,
+    streams: [{ src: stream, type: "audio/mpeg" }],
+  };
+}
+
 export const stations: Station[] = [
   {
     frequency: "90.9 FM",
@@ -24,10 +45,10 @@ export const stations: Station[] = [
     show: "Sunset Flavor",
     tagline: "The pulse of West Nile",
     accent: "#e03a4e",
-    stream: "https://radiopacisuganda.radioca.st/stream",
+    stream: officialStationStreams["90.9 FM"],
     presenter: "Radio Pacis Arua",
     streams: [
-      { src: "https://radiopacisuganda.radioca.st/stream", type: "audio/mpeg" },
+      { src: officialStationStreams["90.9 FM"], type: "audio/mpeg" },
     ],
   },
   {
@@ -36,7 +57,7 @@ export const stations: Station[] = [
     show: "Evening Drive",
     tagline: "Alur & English from Nebbi",
     accent: "#ef8e2f",
-    stream: "https://radiopacisuganda2-radiopacisugand2.radioca.st/stream",
+    stream: officialStationStreams["94.5 FM"],
   },
   {
     frequency: "101.4 FM",
@@ -44,10 +65,10 @@ export const stations: Station[] = [
     show: "Captivation Zone",
     tagline: "Across Acholi sub-region",
     accent: "#45a477",
-    stream: "https://radiopacisuganda3-radiopacisugand2.radioca.st/stream",
+    stream: officialStationStreams["101.4 FM"],
     presenter: "Radio Pacis Gulu",
     streams: [
-      { src: "https://radiopacisuganda3-radiopacisugand2.radioca.st/stream", type: "audio/mpeg" },
+      { src: officialStationStreams["101.4 FM"], type: "audio/mpeg" },
     ],
   },
   {
@@ -56,10 +77,10 @@ export const stations: Station[] = [
     show: "Pacis Drive",
     tagline: "Connecting the borderlands",
     accent: "#5087d8",
-    stream: "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream",
+    stream: officialStationStreams["104.8 FM"],
     presenter: "Radio Pacis Moyo",
     streams: [
-      { src: "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream", type: "audio/mpeg" },
+      { src: officialStationStreams["104.8 FM"], type: "audio/mpeg" },
     ],
   },
 ];
