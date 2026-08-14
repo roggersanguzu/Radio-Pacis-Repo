@@ -12,18 +12,28 @@
     "db:schedule": "node scripts/seed-official-schedule.mjs",
     "db:podcasts": "node scripts/seed-podcasts.mjs",
     "db:ayiko": "node scripts/seed-ayiko-staff.mjs",
-    "media:localize": "node scripts/localize-media.mjs"
+    "media:localize": "node scripts/localize-media.mjs",
+    "news:ingest": "node scripts/ingest-news.mjs",
+    "push:keys": "web-push generate-vapid-keys",
+    "realtime:start": "node scripts/realtime-server.mjs",
+    "db:data-licensing": "node scripts/migrate-data-licensing.mjs",
+    "db:news-cms": "node scripts/migrate-news-cms.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
     "cloudinary": "^2.10.0",
+    "dotenv": "^16.0.3",
     "jose": "^6.2.3",
+    "jszip": "^3.10.1",
     "mongoose": "^9.8.0",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanitize-html": "^2.17.6",
-    "dotenv": "^16.0.3"
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -31,6 +41,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",
+    "@types/web-push": "^3.6.4",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",

@@ -1,4 +1,0 @@
-"use client";
-import { useEffect, useState } from "react";
-type LiveShow = { title: string; presenter: string; frequency: string; location: string };
-export function OnAirBadge() { const [show, setShow] = useState<LiveShow | null>(null); useEffect(() => { let active = true; async function refresh() { try { const response = await fetch("/api/schedule/on-air"); const data = await response.json(); if (active) setShow(data.live?.[0] || null); } catch {} } void refresh(); const timer = window.setInterval(refresh, 60_000); return () => { active = false; window.clearInterval(timer); }; }, []); return <a className="on-air-badge" href="#listen-live" aria-label={show ? `On air: ${show.title}, ${show.frequency}` : "Listen to Radio Pacis live"}><i /><span><small>On air</small><strong>{show?.title || "Radio Pacis Live"}</strong></span>{show && <b>{show.frequency}</b>}</a>; }

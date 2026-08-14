@@ -18,6 +18,11 @@ const publicRoutes = [
   ["/careers", 0.7, "daily"],
   ["/support", 0.6, "monthly"],
   ["/contact", 0.6, "monthly"],
+  ["/adverts", 0.7, "weekly"],
+  ["/adverts/reconnect", 0.6, "monthly"],
+  ["/adverts/track", 0.5, "monthly"],
+  ["/privacy", 0.3, "yearly"],
+  ["/terms", 0.3, "yearly"],
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

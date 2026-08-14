@@ -1,0 +1,1 @@
+import{redirect}from"next/navigation";import{getSession}from"@/lib/auth";import{MonetizationOverview}from"@/components/admin/monetization-overview";export default async function Page(){const session=await getSession();if(!session||!["super_admin","commercial_ad_manager"].includes(session.role))redirect("/admin");return <MonetizationOverview/>}

@@ -30,6 +30,7 @@ const schema = new mongoose.Schema(
     role: String,
     status: String,
     lastLogin: Date,
+    protectedAccount: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
@@ -82,8 +83,15 @@ if (!user) {
     passwordHash: await hash(SUPER_ADMIN_PASSWORD, 12),
     role: "super_admin",
     status: "active",
+    protectedAccount: true,
   });
   created = true;
+}
+if (!user.protectedAccount || user.role !== "super_admin" || user.status !== "active") {
+  user.protectedAccount = true;
+  user.role = "super_admin";
+  user.status = "active";
+  await user.save();
 }
 const settings = await SiteSettings.findOneAndUpdate(
   { key: "primary" },

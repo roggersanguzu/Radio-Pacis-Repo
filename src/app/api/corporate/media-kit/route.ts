@@ -1,0 +1,1 @@
+import{NextResponse}from"next/server";export async function GET(){const configured=process.env.CORPORATE_MEDIA_KIT_URL;if(configured)return NextResponse.redirect(configured);return NextResponse.json({error:"The official media kit is being updated. Contact the commercial desk for the current rate card."},{status:404})}

@@ -4,8 +4,45 @@ import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
 import { stations as fallbackStations, type Station } from "@/data/site";
 import latestNewsData from "../../latest-news.json";
+import { defaultLocale, type Locale } from "@/i18n/config";
+import { localizeDocument } from "@/lib/translation";
+import { cloudinaryFolders, getCloudinaryFolderAssets } from "@/lib/cloudinary";
 
 type StaticNewsItem = (typeof latestNewsData)[number];
+
+export type PublishedContent = {
+  _id: string; type: string; title: string; slug: string; excerpt: string; body: string;
+  image: string; category: string; status: string; publishedAt?: string; createdAt: string;
+  updatedAt: string; location?: string; closingDate?: string;
+  metadata: { audioUrl: string; series?: string; station?: string; time?: string; [key: string]: unknown };
+  localizations?: Record<string, unknown>;
+};
+
+function enforceUniqueNewsImages(items: PublishedContent[]) {
+  const used = new Set<string>();
+  return items.map(item => {
+    const image = String(item.image || "").trim();
+    if (!image) return { ...item, image: "" };
+    const identity = image.replace(/\/upload\/(?:[^/]+\/)?/i, "/upload/").replace(/[?#].*$/, "").toLowerCase();
+    if (used.has(identity)) return { ...item, image: "" };
+    used.add(identity);
+    return item;
+  });
+}
+
+async function attachFolderImages(items: PublishedContent[], type: string) {
+  const folder = type === "news" ? cloudinaryFolders.news : type === "staff" ? cloudinaryFolders.presenters : null;
+  if (!folder || !items.some(item => !item.image)) return items;
+  try {
+    const assets = await getCloudinaryFolderAssets(folder, 100);
+    return items.map(item => {
+      if (item.image) return item;
+      const keys = [item.slug, item.title].map(value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")).filter(Boolean);
+      const asset = assets.find(candidate => keys.some(key => candidate.publicId.toLowerCase().split("/").pop()?.includes(key)));
+      return asset ? { ...item, image: asset.url } : item;
+    });
+  } catch { return items; }
+}
 
 function staticNews() {
   return (latestNewsData as StaticNewsItem[]).map((item) => ({
@@ -15,7 +52,7 @@ function staticNews() {
     slug: item.slug,
     excerpt: item.excerpt,
     body: item.body,
-    image: "",
+    image: item.image || "",
     category: item.category || "News",
     status: "published",
     publishedAt: item.publishedAt,
@@ -86,13 +123,20 @@ export const defaultSettings = {
 };
 
 export async function getSiteSettings() {
-  if (!isDatabaseConfigured()) return defaultSettings;
+  const withCloudinaryBanners = async <T extends typeof defaultSettings>(settings: T): Promise<T> => {
+    try {
+      const banners = await getCloudinaryFolderAssets(cloudinaryFolders.studioBanners, 4);
+      if (!banners.length) return settings;
+      return { ...settings, heroSlides: banners.map((asset, index) => ({ id: asset.publicId, image: asset.url, label: settings.heroSlides[index]?.label || "Radio Pacis", headline: settings.heroSlides[index]?.headline || asset.alt || "Live from Northern Uganda", link: settings.heroSlides[index]?.link || "#listen-live", enabled: true })) } as T;
+    } catch { return settings; }
+  };
+  if (!isDatabaseConfigured()) return withCloudinaryBanners(defaultSettings);
   try {
     await connectDatabase();
     const stored = await SiteSettings.findOne({ key: "primary" }).lean();
     const storedSlides = (stored as { heroSlides?: HeroSlide[] } | null)
       ?.heroSlides;
-    return JSON.parse(
+    return withCloudinaryBanners(JSON.parse(
       JSON.stringify({
         ...defaultSettings,
         ...(stored || {}),
@@ -101,15 +145,19 @@ export async function getSiteSettings() {
             ? storedSlides.slice(0, 4)
             : defaultHeroSlides,
       }),
-    );
+    ));
   } catch {
     return defaultSettings;
   }
 }
 
-export async function getPublishedContent(type: string, limit = 0, skip = 0) {
+export async function getPublishedContent(type: string, limit = 0, skip = 0, locale: Locale = defaultLocale): Promise<PublishedContent[]> {
   const fallback = type === "news" ? staticNews().slice(skip, limit ? skip + limit : undefined) : [];
-  if (!isDatabaseConfigured()) return fallback;
+  if (!isDatabaseConfigured()) {
+    const items = fallback.map(item => localizeDocument(item, locale)) as unknown as PublishedContent[];
+    const withFolderImages = await attachFolderImages(items, type);
+    return type === "news" ? enforceUniqueNewsImages(withFolderImages) : withFolderImages;
+  }
   try {
     await connectDatabase();
     const query = Content.find({ type, status: "published" })
@@ -120,13 +168,16 @@ export async function getPublishedContent(type: string, limit = 0, skip = 0) {
       )
       .skip(skip);
     if (limit) query.limit(limit);
-    return JSON.parse(JSON.stringify(await query.lean()));
+    const items = (JSON.parse(JSON.stringify(await query.lean())) as PublishedContent[]).map(item => localizeDocument(item, locale));
+    const withFolderImages = await attachFolderImages(items, type);
+    return type === "news" ? enforceUniqueNewsImages(withFolderImages) : withFolderImages;
   } catch {
-    return fallback;
+    return fallback as unknown as PublishedContent[];
   }
 }
 
 export type NewsSearch = {
+  locale?: Locale;
   query?: string;
   category?: string;
   from?: string;
@@ -135,7 +186,8 @@ export type NewsSearch = {
   page?: number;
   limit?: number;
 };
-export async function searchPublishedNews(options: NewsSearch) {
+export type NewsSearchResult = { items: PublishedContent[]; total: number; categories: string[] };
+export async function searchPublishedNews(options: NewsSearch): Promise<NewsSearchResult> {
   const page = Math.max(1, options.page || 1);
   const limit = Math.min(50, Math.max(6, options.limit || 18));
   const fallbackSearch = () => {
@@ -156,7 +208,7 @@ export async function searchPublishedNews(options: NewsSearch) {
     items.sort((a, b) => (new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()) * (options.sort === "oldest" ? -1 : 1));
     const categories = [...new Set(staticNews().map((item) => item.category).filter(Boolean))].sort();
     return {
-      items: items.slice((page - 1) * limit, page * limit),
+      items: enforceUniqueNewsImages(items.slice((page - 1) * limit, page * limit).map(item => localizeDocument(item, options.locale || defaultLocale)) as unknown as PublishedContent[]),
       total: items.length,
       categories,
     };
@@ -199,7 +251,7 @@ export async function searchPublishedNews(options: NewsSearch) {
       }),
     ]);
     return {
-      items: JSON.parse(JSON.stringify(items)),
+      items: enforceUniqueNewsImages((JSON.parse(JSON.stringify(items)) as PublishedContent[]).map(item => localizeDocument(item, options.locale || defaultLocale))),
       total,
       categories: categories.filter(Boolean).sort() as string[],
     };
@@ -218,9 +270,9 @@ export async function countPublishedContent(type: string) {
   }
 }
 
-export async function getPublishedContentBySlug(slug: string) {
+export async function getPublishedContentBySlug(slug: string, locale: Locale = defaultLocale) {
   const fallback = staticNews().find((item) => item.slug === slug) || null;
-  if (!isDatabaseConfigured()) return fallback;
+  if (!isDatabaseConfigured()) return fallback ? localizeDocument(fallback, locale) : null;
   try {
     await connectDatabase();
     const stored = JSON.parse(
@@ -228,7 +280,7 @@ export async function getPublishedContentBySlug(slug: string) {
         await Content.findOne({ slug, status: "published" }).lean(),
       ),
     );
-    return stored || fallback;
+    return stored ? localizeDocument(stored, locale) : fallback ? localizeDocument(fallback, locale) : null;
   } catch {
     return fallback;
   }
@@ -267,15 +319,25 @@ export async function getPublishedSitemapEntries(
 }
 
 export async function getLiveStations(): Promise<Station[]> {
-  if (!isDatabaseConfigured()) return fallbackStations;
+  const withCloudinaryLogos = async (stations: Station[]) => {
+    try {
+      const assets = await getCloudinaryFolderAssets(cloudinaryFolders.stationLogos, 20);
+      return stations.map(station => {
+        const location = station.location.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const asset = assets.find(candidate => candidate.publicId.toLowerCase().split("/").pop()?.includes(location));
+        return asset ? { ...station, artwork: asset.url } : station;
+      });
+    } catch { return stations; }
+  };
+  if (!isDatabaseConfigured()) return withCloudinaryLogos(fallbackStations);
   try {
     await connectDatabase();
     const items = await RadioStation.find({ active: true })
       .sort({ sortOrder: 1 })
       .lean();
     return items.length
-      ? (JSON.parse(JSON.stringify(items)) as Station[])
-      : fallbackStations;
+      ? withCloudinaryLogos(JSON.parse(JSON.stringify(items)) as Station[])
+      : withCloudinaryLogos(fallbackStations);
   } catch {
     return fallbackStations;
   }

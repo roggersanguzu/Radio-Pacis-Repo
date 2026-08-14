@@ -1,0 +1,1 @@
+import type{Metadata}from"next";import{ReconnectionReviewQueue}from"@/components/admin/reconnection-review-queue";export const metadata:Metadata={title:"Reconnections Queue"};export default function Page(){return <ReconnectionReviewQueue/>}

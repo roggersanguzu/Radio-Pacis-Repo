@@ -75,7 +75,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </section>
-      <section className="content-section alt"><div className="container community-tools"><VoiceReporter /><ListenerPolls /></div></section>
+      <section className="content-section alt"><div className="container community-tools"><div id="voice-reporter"><VoiceReporter /></div><ListenerPolls /></div></section>
     </>
   );
 }

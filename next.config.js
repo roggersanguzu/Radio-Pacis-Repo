@@ -2,6 +2,7 @@
 const nextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  experimental: { cpus: 2 },
   async headers() {
     return [
       {
@@ -15,6 +16,11 @@ const nextConfig = {
   },
   images: {
     qualities: [75, 88],
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "www.radiopacis.org" },
+      { protocol: "https", hostname: "radiopacis.org" },
+    ],
   },
 };
 

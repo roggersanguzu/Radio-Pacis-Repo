@@ -16,5 +16,5 @@ export function LanguageSwitcher() {
     // direction and all client providers start in the newly selected locale.
     window.location.assign(destination);
   }
-  return <label className="language-switcher"><span className="sr-only">{dictionary.nav.language}</span><select value={locale} onChange={event => change(event.target.value as Locale)} aria-label={dictionary.nav.language}>{locales.map(code => <option key={code} value={code}>{options[code].flag} {options[code].name}</option>)}</select></label>;
+  return <label className="language-switcher"><span className="language-current" aria-hidden="true"><b>{options[locale].flag}</b><span>{options[locale].name}</span></span><span className="sr-only">{dictionary.nav.language}</span><select value={locale} onChange={event => { const code = event.target.value; if (locales.includes(code as Locale)) change(code as Locale); }} aria-label={dictionary.nav.language}>{locales.map(code => <option key={code} value={code}>{options[code].name}</option>)}</select></label>;
 }

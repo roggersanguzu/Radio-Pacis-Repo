@@ -1,5 +1,7 @@
 import { connectDatabase } from "./mongodb";
 import { ScheduleEntry } from "@/models/ScheduleEntry";
+import { defaultLocale, type Locale } from "@/i18n/config";
+import { localizeDocument } from "@/lib/translation";
 
 export const scheduleDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export type ScheduleDay = typeof scheduleDays[number];
@@ -15,13 +17,13 @@ export type ScheduleItem = {
   endMinutes: number;
 };
 
-export async function getWeeklySchedule(): Promise<ScheduleItem[]> {
+export async function getWeeklySchedule(locale: Locale = defaultLocale): Promise<ScheduleItem[]> {
   try {
     await connectDatabase();
     const items = await ScheduleEntry.find({ active: true })
       .sort({ day: 1, frequency: 1, startMinutes: 1 })
       .lean();
-    return JSON.parse(JSON.stringify(items));
+    return (JSON.parse(JSON.stringify(items)) as ScheduleItem[]).map(item => localizeDocument(item, locale));
   } catch {
     return [];
   }

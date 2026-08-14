@@ -5,6 +5,9 @@ import { PageHero } from "@/components/page-hero";
 import { newsItems } from "@/data/site";
 import { searchPublishedNews } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { isLocale } from "@/i18n/config";
+import { CloudinaryImage } from "@/components/cloudinary-image";
+import { NewsFallbackVisual } from "@/components/news-fallback-visual";
 
 type Params = {
   page?: string;
@@ -22,6 +25,7 @@ type NewsCardItem = {
   date: string;
   slug?: string;
   _id?: string;
+  image?: string;
 };
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
@@ -44,11 +48,14 @@ function pageHref(params: Params, page: number) {
   return `/news?${query}`;
 }
 
-export default async function NewsPage({ searchParams }: { searchParams: Promise<Params> }) {
+export default async function NewsPage({ searchParams, params: routeParams }: { searchParams: Promise<Params>; params: Promise<{ locale: string }> }) {
   const params = await searchParams;
+  const requestedLocale = (await routeParams).locale;
+  const locale = isLocale(requestedLocale) ? requestedLocale : "en";
   const page = Math.max(1, Number(params.page) || 1);
   const pageSize = 18;
   const result = await searchPublishedNews({
+    locale,
     query: params.q,
     category: params.category,
     from: params.from,
@@ -60,7 +67,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   const searching = Boolean(params.q || params.category || params.from || params.to);
   const fallback: NewsCardItem[] = newsItems;
   const items: NewsCardItem[] = result.items.length
-    ? result.items.map((item: { _id: string; slug: string; title: string; category: string; excerpt: string; publishedAt?: string; createdAt: string }) => ({
+    ? result.items.map((item: { _id: string; slug: string; title: string; category: string; excerpt: string; image?: string; publishedAt?: string; createdAt: string }) => ({
         ...item,
         date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }),
       }))
@@ -100,13 +107,13 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         {items.length
           ? <div className="article-grid">{items.map((item, index) => {
               const href = item.slug ? `/news/${item.slug}` : "/news";
-              return <Link className="article-card archive-news-card" href={href} key={item._id || `${item.title}-${index}`} aria-label={`Read ${item.title}`}>
-                <div className={`article-visual archive-visual tone-${index % 3}`}>
+              return <Link className={`article-card archive-news-card ${item.image ? "has-image" : "text-only"}`} href={href} key={item._id || `${item.title}-${index}`} aria-label={`Read ${item.title}`}>
+                {item.image && <div className="article-visual archive-visual news-photo">
+                  <CloudinaryImage src={item.image} alt={item.title} fill sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" transformationWidth={1200} />
                   <div className="editorial-orbit" aria-hidden="true"><i /><i /><b>{String((page - 1) * pageSize + index + 1).padStart(2, "0")}</b></div>
-                  <strong>Radio Pacis<br />Newsroom</strong>
                   <span>{item.category}</span>
-                  <div className="archive-signal" aria-hidden="true"><i /><i /><i /><i /></div>
-                </div>
+                </div>}
+                {!item.image && <NewsFallbackVisual category={item.category} index={(page - 1) * pageSize + index} />}
                 <div>
                   <span>{item.date} · 4 min read</span>
                   <h2>{item.title}</h2>

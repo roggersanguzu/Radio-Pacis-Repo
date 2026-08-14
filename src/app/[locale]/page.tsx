@@ -15,6 +15,12 @@ import {
   type HeroSlide,
 } from "@/lib/content";
 import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
+import { isLocale } from "@/i18n/config";
+import { CloudinaryImage } from "@/components/cloudinary-image";
+import { PlatformIcon } from "@/components/platform-icon";
+import { NewsFallbackVisual } from "@/components/news-fallback-visual";
+import { ReactionBar } from "@/components/reactions/reaction-bar";
+import { AdvertTrackingCard } from "@/components/advert-tracking-card";
 
 export const metadata: Metadata = pageMetadata({
   title: "Radio Pacis Uganda | Listen Live and Read Northern Uganda News",
@@ -48,22 +54,24 @@ type HomeNewsCard = {
   image?: string;
 };
 
-export default async function Home() {
+function platformGroup(number: string) {
+  if (["01", "02", "03", "04"].includes(number)) return "group-broadcast";
+  if (["05", "06", "07", "16"].includes(number)) return "group-audio";
+  if (["08", "09", "10", "18"].includes(number)) return "group-engagement";
+  if (["11", "12", "17"].includes(number)) return "group-editorial";
+  return "group-business";
+}
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const requestedLocale = (await params).locale;
+  const locale = isLocale(requestedLocale) ? requestedLocale : "en";
   const [settings, stations, dynamicNews, dynamicProgrammes] =
     await Promise.all([
       getSiteSettings(),
       getLiveStations(),
-      getPublishedContent("news", 6),
-      getPublishedContent("programme", 4),
+      getPublishedContent("news", 6, 0, locale),
+      getPublishedContent("programme", 4, 0, locale),
     ]);
-  const fallbackNewsImages = [
-    "/media/home/pacis-studio.jpg",
-    "/media/home/pacis-studio-wide.jpg",
-    "/brand/radio-pacis-3d.webp",
-    "/media/library/008614021597c399affd3089a1b1009e7f56b107.jpg",
-    "/media/library/007c16b219ad98e809fda64184593c97a68a8caa.jpg",
-    "/media/library/0072f141a2a0fe10efa32f878b4ba1a858168f42.jpg",
-  ];
   const databaseNews: HomeNewsCard[] = dynamicNews
     .slice(0, 6)
     .map(
@@ -77,11 +85,10 @@ export default async function Home() {
           publishedAt?: string;
           createdAt: string;
         },
-        index: number,
       ) => ({
         title: item.title,
         slug: item.slug,
-        image: item.image || fallbackNewsImages[index],
+        image: item.image || "",
         category: item.category || "News",
         excerpt:
           item.excerpt ||
@@ -93,15 +100,7 @@ export default async function Home() {
       }),
     );
   const databaseTitles = new Set(databaseNews.map((item) => item.title));
-  const fallbackNews: HomeNewsCard[] = newsItems
-    .filter((item) => !databaseTitles.has(item.title))
-    .map((item, index) => ({
-      ...item,
-      image:
-        fallbackNewsImages[
-          (databaseNews.length + index) % fallbackNewsImages.length
-        ],
-    }));
+  const fallbackNews: HomeNewsCard[] = newsItems.filter((item) => !databaseTitles.has(item.title)).map(item => ({ ...item, image: "" }));
   const latestNews: HomeNewsCard[] = [...databaseNews, ...fallbackNews].slice(
     0,
     6,
@@ -134,7 +133,7 @@ export default async function Home() {
     .filter(
       (slide: HeroSlide) =>
         slide.enabled &&
-        /^\/(?:media|uploads)\/.+\.(?:jpe?g|png|webp|gif|avif)$/i.test(
+        /^(?:\/(?:media|uploads)\/|https:\/\/res\.cloudinary\.com\/).+/i.test(
           slide.image,
         ),
     )
@@ -273,6 +272,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <div className="container home-advert-tracker"><AdvertTrackingCard /></div>
+
       <section className="frequency-strip" id="listen-live">
         <div className="container frequency-inner">
           <div className="frequency-intro">
@@ -310,6 +311,7 @@ export default async function Home() {
           <div className="station-cards">
             {stations.map((station, index) => <StationCard station={station} index={index} key={station.frequency} />)}
           </div>
+          <div className="station-reaction-panel"><div><span>Live audience pulse</span><strong>How does the current programme make you feel?</strong></div><ReactionBar station={stations[0]?.frequency || "90.9 FM"} /></div>
           <div className="listen-marquee" aria-label="Radio Pacis listening features">
             <div>
               {["Live radio", "Four stations", "Catch-up shows", "Local languages", "Community voices", "24/7 broadcast", "Live requests", "Northern Uganda"].map((item) => (
@@ -434,13 +436,13 @@ export default async function Home() {
           </div>
           <div className="news-grid">
             {latestNews.map((item, index) => (
-              <Link className={`news-card ${index === 0 ? "featured" : ""}`} href={item.slug ? `/news/${item.slug}` : "/news"} key={item.title} aria-label={`Read ${item.title}`}>
-                <div className={`news-visual news-visual-${index + 1}`}>
+              <Link className={`news-card ${index === 0 ? "featured" : ""} ${item.image ? "has-image" : "text-only"}`} href={item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`} key={item.slug || item.title} aria-label={`Read ${item.title}`}>
+                {item.image && <div className="news-visual news-photo">
+                  <CloudinaryImage src={item.image} alt={item.title} fill sizes="(max-width: 760px) 84vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" transformationWidth={1200} />
                   <div className="editorial-orbit" aria-hidden="true"><i /><i /><b>{String(index + 1).padStart(2, "0")}</b></div>
                   <span className="news-category">{item.category}</span>
-                  <strong className="news-art-title">Radio Pacis<br />Newsroom</strong>
-                  <div className="news-signal"><i /><i /><i /><i /></div>
-                </div>
+                </div>}
+                {!item.image && <NewsFallbackVisual category={item.category} index={index} />}
                 <div className="news-copy">
                   <div><span>{item.date}</span><span>4 min read</span></div>
                   <h3>{item.title}</h3>
@@ -473,7 +475,7 @@ export default async function Home() {
               ["04", "Made for every screen", "A fast, accessible experience on mobile, tablet and desktop.", "/programmes"],
             ].map(([number, title, copy, href]) => (
               <Link href={href} key={number}>
-                <span>{number}</span>
+                <PlatformIcon number={number} />
                 <div><h3>{title}</h3><p>{copy}</p></div>
                 <ArrowRight />
               </Link>
@@ -514,8 +516,8 @@ export default async function Home() {
               ["Audience overview", "Secure station insights", "/admin", "19"],
               ["Super admin centre", "Manage operations", "/admin/login", "20"],
             ].map(([title, description, href, number]) => (
-              <Link className="platform-card" href={href} key={number}>
-                <span>{number}</span>
+              <Link className={`platform-card ${platformGroup(number)}`} href={href} key={number}>
+                <PlatformIcon number={number} />
                 <div><h3>{title}</h3><p>{description}</p></div>
                 <ArrowRight />
               </Link>

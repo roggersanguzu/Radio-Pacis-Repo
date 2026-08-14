@@ -1,0 +1,5 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/page-hero";
+import { ClassifiedSubmissionForm } from "@/components/classified-submission-form";
+export const metadata:Metadata={title:"Post a Classified or Advert",description:"Submit a local announcement for editorial review and broadcast on Radio Pacis."};
+export default function SubmitClassifiedPage(){return <><PageHero eyebrow="Community advertising" title="Put your announcement on air." description="Submit land sales, job openings, events and wedding greetings directly to the Radio Pacis commercial desk."/><section className="content-section"><div className="container classified-layout"><aside><span className="eyebrow">How it works</span><h2>Submit. Review. Broadcast.</h2><ol><li>Choose your station and dates.</li><li>Write or record the announcement.</li><li>Keep your tracking code.</li><li>Our editorial team reviews and schedules it.</li></ol><a href="track">Already submitted? Track it →</a></aside><ClassifiedSubmissionForm/></div></section></>}

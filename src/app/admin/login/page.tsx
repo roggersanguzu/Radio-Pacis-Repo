@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default async function LoginPage() {
-  if (await getSession()) redirect("/admin");
+  if (await getSession()) redirect("/admin/overview");
   return (
     <main className="admin-login">
       <div className="admin-login-orbit" />

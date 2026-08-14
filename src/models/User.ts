@@ -1,4 +1,5 @@
 import { Schema, model, models } from "mongoose";
+import { adminRoles } from "@/lib/rbac";
 
 const UserSchema = new Schema(
   {
@@ -13,11 +14,12 @@ const UserSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["super_admin", "admin", "editor"],
-      default: "editor",
+      enum: [...adminRoles, "admin", "editor", "SUPER_ADMIN", "ADMIN", "EDITOR"],
+      default: "content_editor_lead",
     },
     status: { type: String, enum: ["active", "suspended"], default: "active" },
     avatar: String,
+    protectedAccount: { type: Boolean, default: false, select: false },
     lastLogin: Date,
   },
   { timestamps: true },

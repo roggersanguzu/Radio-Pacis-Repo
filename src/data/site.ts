@@ -39,7 +39,7 @@ export const stations: Station[] = [
     stream: "https://radiopacisuganda2-radiopacisugand2.radioca.st/stream",
   },
   {
-    frequency: "102.1 FM",
+    frequency: "101.4 FM",
     location: "Gulu",
     show: "Captivation Zone",
     tagline: "Across Acholi sub-region",
@@ -51,7 +51,7 @@ export const stations: Station[] = [
     ],
   },
   {
-    frequency: "101.4 FM",
+    frequency: "104.8 FM",
     location: "Moyo",
     show: "Pacis Drive",
     tagline: "Connecting the borderlands",

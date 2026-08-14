@@ -20,12 +20,12 @@ export function AdminLoginForm() {
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: form.get("email"), password: form.get("password") })
+      body: JSON.stringify({ email: form.get("email"), password: form.get("password"), remember: form.get("remember") === "on" })
     });
     const data = await response.json();
     setLoading(false);
     if (!response.ok) { setError(data.error || "Login failed."); return; }
-    router.push("/admin");
+    router.push("/admin/overview");
     router.refresh();
   }
 
@@ -33,7 +33,7 @@ export function AdminLoginForm() {
     <div className="admin-login-card">
       <header className="admin-login-brand">
         <span>
-          <Image src="/brand/radio-pacis-app-icon-192.png" alt="Radio Pacis" width={56} height={56} priority />
+          <Image src="/brand/radio-pacis-app-icon-192.png" alt="Radio Pacis" width={80} height={80} priority />
         </span>
         <strong>Radio Pacis</strong>
         <small>Peace of Christ for all</small>
@@ -58,6 +58,7 @@ export function AdminLoginForm() {
             </button>
           </div>
         </label>
+        <label className="admin-remember"><input name="remember" type="checkbox"/><span>Remember me on this device</span></label>
         <button className="admin-submit" type="submit" disabled={loading}>
           {loading ? "Signing in…" : "Sign In"}
         </button>

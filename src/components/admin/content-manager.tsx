@@ -16,6 +16,11 @@ type Item = {
   status: string;
   updatedAt: string;
   metadata?: { audioUrl?: string; series?: string };
+  displayPlacement?: string;
+  startsAt?: string;
+  endsAt?: string;
+  presenter?: string;
+  streamUrl?: string;
 };
 
 type InitialDraft = { type: "podcast"; audioUrl: string; series: string };
@@ -152,7 +157,6 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
   const previewableAudio = /^\/(?:uploads|media)\/audio\/[a-zA-Z0-9._/-]+$/.test(audioPreview);
   const editorLabel = contentTypes.find(([value]) => value === editorType)?.[1] || "Content";
   const publishedHere = items.filter(item => item.status === "published").length;
-  const draftsHere = items.filter(item => item.status === "draft").length;
   const podcastsHere = items.filter(item => item.type === "podcast").length;
   const quickTypes = [["", "All content", "A"], ["news", "News", "N"], ["podcast", "Podcasts", "P"], ["programme", "Programmes", "R"], ["staff", "Staff", "S"]] as const;
 
@@ -173,6 +177,8 @@ export function ContentManager({ initialDraft = null }: { initialDraft?: Initial
         {isPodcast && <section className="admin-podcast-editor wide"><header><div><span>Episode audio</span><h3>Listen before publishing</h3></div><Link href="/admin/media">Record or upload different audio →</Link></header><div><label>Podcast audio path<input name="audioUrl" value={audioPreview} onChange={event => setAudioPreview(event.target.value)} type="text" placeholder="/uploads/audio/episode.mp3" required /></label><label>Podcast series<input name="series" defaultValue={editing?.metadata?.series || handoff?.series || "Radio Pacis Podcasts"} placeholder="Radio Pacis Podcasts" /></label></div>{previewableAudio ? <audio src={audioPreview} controls preload="metadata" /> : <p>{audioPreview ? "Enter a valid local Radio Pacis audio path to preview this episode." : "No audio attached yet. Record or upload the episode in Media Studio."}</p>}</section>}
         <label className="wide">Summary<textarea name="excerpt" rows={2} defaultValue={editing?.excerpt} /></label>
         <label className="wide">Full content<textarea name="body" rows={7} defaultValue={editing?.body} /></label>
+        {editorType === "announcement" && <><label>Display placement<select name="displayPlacement" defaultValue={editing?.displayPlacement || "none"}><option value="none">Standard announcement</option><option value="breaking_banner">Breaking-news banner</option><option value="homepage_popup">Homepage popup</option><option value="daily_greeting">Daily greeting</option></select></label><label>Display from<input name="startsAt" type="datetime-local" defaultValue={editing?.startsAt?.slice(0,16)} /></label><label>Display until<input name="endsAt" type="datetime-local" defaultValue={editing?.endsAt?.slice(0,16)} /></label></>}
+        {editorType === "programme" && <><label>Presenter assignment<input name="presenter" defaultValue={editing?.presenter} /></label><label>Streaming link<input name="streamUrl" type="url" defaultValue={editing?.streamUrl} /></label></>}
       </div>
       <div><button className="admin-primary" type="submit" disabled={imageUploading}>{imageUploading ? `Uploading image… ${imageUploadProgress}%` : editing ? "Save changes" : "Create content"}</button><button className="admin-secondary" type="button" onClick={closeEditor}>Cancel</button></div>
     </form>}

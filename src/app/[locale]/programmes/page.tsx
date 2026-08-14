@@ -7,6 +7,7 @@ import { programmes } from "@/data/site";
 import { getPublishedContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { OptimisticBookmark } from "@/components/optimistic-bookmark";
+import { isLocale } from "@/i18n/config";
 
 export const metadata: Metadata = pageMetadata({
   title: "Radio Programmes",
@@ -33,8 +34,10 @@ function programmeInitials(title: string) {
     .join("");
 }
 
-export default async function ProgrammesPage() {
-  const dynamic = await getPublishedContent("programme", 60);
+export default async function ProgrammesPage({ params }: { params: Promise<{ locale: string }> }) {
+  const requestedLocale = (await params).locale;
+  const locale = isLocale(requestedLocale) ? requestedLocale : "en";
+  const dynamic = await getPublishedContent("programme", 60, 0, locale);
   const mapped: ProgrammeCard[] = dynamic.length
     ? dynamic.map((item: {
         _id?: string;
@@ -88,7 +91,7 @@ export default async function ProgrammesPage() {
                     <small>Radio Pacis original</small>
                   </div>}
               <span>{show.station}</span>
-              <a href="#listen-live" aria-label={`Listen to ${show.title}`}><PlayIcon /></a>
+              <Link href={`/${locale}#listen-live`} aria-label={`Listen to ${show.title}`}><PlayIcon /></Link>
             </div>
             <section>
               <span>{show.category}</span>

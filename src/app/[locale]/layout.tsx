@@ -11,6 +11,7 @@ import { isLocale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { AutomaticTranslator } from "@/components/automatic-translator";
+import Script from "next/script";
 import "../globals.css";
 
 export const dynamic = "force-dynamic";
@@ -144,10 +145,8 @@ export default async function RootLayout({
   const [settings, stations] = await Promise.all([getSiteSettings(), getLiveStations()]);
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning data-scroll-behavior="smooth">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: preferenceScript }} />
-      </head>
       <body style={{ "--red": settings.primaryColor, "--gold": settings.accentColor } as React.CSSProperties}>
+        <Script id="radio-pacis-preferences" strategy="beforeInteractive">{preferenceScript}</Script>
         <I18nProvider locale={locale} dictionary={dictionary}>
         <AutomaticTranslator />
         <JsonLd id="radio-pacis-organization" data={{ "@context": "https://schema.org", "@graph": [{ "@type": ["RadioStation", "Organization"], "@id": `${siteUrl}/#organization`, name: "Radio Pacis", url: siteUrl, logo: `${siteUrl}/brand/radio-pacis-app-icon-512.png`, areaServed: ["West Nile", "Northern Uganda"] }, ...stations.map(station => ({ "@type": "BroadcastService", "@id": `${siteUrl}/#${station.location.toLowerCase()}-service`, name: `Radio Pacis ${station.location} ${station.frequency}`, broadcaster: { "@id": `${siteUrl}/#organization` }, broadcastDisplayName: station.frequency, areaServed: station.location, broadcastAffiliateOf: { "@id": `${siteUrl}/#organization` } }))] }} />

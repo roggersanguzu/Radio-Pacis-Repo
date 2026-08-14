@@ -1,0 +1,1 @@
+"use client";import{WhatsAppButton}from"@/components/ui/WhatsAppButton";export function FloatingAccessStack({whatsappNumber}:{whatsappNumber:string}){return <div className="floating-access-stack"><WhatsAppButton number={whatsappNumber}/></div>}

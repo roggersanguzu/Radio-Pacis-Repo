@@ -1,10 +1,8 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
 import { connectDatabase } from "@/lib/mongodb";
 import { MediaAsset } from "@/models/MediaAsset";
+import { configureCloudinary } from "@/lib/cloudinary";
 
 const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/ogg": "ogg", "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm", "audio/aac": "aac", "audio/flac": "flac" };
 export async function POST(request: Request) {
@@ -18,13 +16,14 @@ export async function POST(request: Request) {
     if (file.size > maximum) return NextResponse.json({ error: `${resourceType === "audio" ? "Audio" : "Image"} files must be smaller than ${resourceType === "audio" ? "80MB" : "8MB"}.` }, { status: 400 });
     if (!extension) return NextResponse.json({ error: "Use JPG, PNG, WebP, GIF, AVIF, MP3, M4A, OGG, WAV, WebM, AAC or FLAC." }, { status: 400 });
     const cleanName = file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60) || `radio-pacis-${resourceType}`;
-    const fileName = `${cleanName}-${randomUUID().slice(0, 8)}.${extension}`;
-    const directory = path.join(process.cwd(), "public", "uploads", resourceType);
-    await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, fileName), Buffer.from(await file.arrayBuffer()), { flag: "wx" });
-    const url = `/uploads/${resourceType}/${fileName}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const uploaded = await new Promise<{ secure_url: string; public_id: string; format: string; bytes: number; width?: number; height?: number }>((resolve, reject) => {
+      const stream = configureCloudinary().uploader.upload_stream({ resource_type: resourceType === "audio" ? "video" : "image", folder: `radio-pacis/${resourceType === "audio" ? "podcasts" : "editorial"}`, public_id: cleanName, unique_filename: true, overwrite: false }, (error, result) => error || !result ? reject(error || new Error("Cloudinary upload failed")) : resolve(result));
+      stream.end(buffer);
+    });
+    const url = uploaded.secure_url;
     await connectDatabase();
-    await MediaAsset.create({ sourceUrl: url, cloudinaryUrl: url, publicId: `uploads/${resourceType}/${fileName}`, resourceType, format: extension, bytes: file.size, contexts: ["admin-upload"], migratedAt: new Date() });
-    return NextResponse.json({ url, publicId: `uploads/${resourceType}/${fileName}`, resourceType });
+    await MediaAsset.create({ sourceUrl: url, cloudinaryUrl: url, publicId: uploaded.public_id, resourceType, format: uploaded.format || extension, bytes: uploaded.bytes, width: uploaded.width, height: uploaded.height, contexts: ["admin-upload"], migratedAt: new Date() });
+    return NextResponse.json({ url, publicId: uploaded.public_id, resourceType });
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Upload failed." }, { status: 503 }); }
 }

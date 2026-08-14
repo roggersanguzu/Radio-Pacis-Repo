@@ -4,31 +4,36 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, CloseIcon, HeadphonesIcon, MenuIcon } from "./icons";
+import { ChevronDown, CloseIcon, MenuIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 import { AccessibilityMenu } from "@/components/ui/AccessibilityMenu";
 import type { defaultSettings } from "@/lib/content";
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { useI18n } from "@/components/i18n-provider";
-import { OnAirBadge } from "@/components/nav/OnAirBadge";
 import { GlobalSearch } from "@/components/nav/GlobalSearch";
+import { NotificationOptIn } from "@/components/notification-opt-in";
 
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   const pathname = usePathname();
   const { locale, dictionary: t } = useI18n();
   const localize = (href: string) => `/${locale}${href === "/" ? "" : href}`;
   const currentPath = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/";
-  const groupLabels = {
-    listen: { en: "Listen", sw: "Sikiliza", ar: "استمع", fr: "Écouter" },
-    community: { en: "Community", sw: "Jamii", ar: "المجتمع", fr: "Communauté" },
+  const labels = {
+    newsroom: { en: "Newsroom", sw: "Chumba cha Habari", ar: "غرفة الأخبار", fr: "Salle de rédaction" },
+    adverts: { en: "Adverts", sw: "Matangazo", ar: "الإعلانات", fr: "Annonces" },
     more: { en: "More", sw: "Zaidi", ar: "المزيد", fr: "Plus" },
+    submit: { en: "Submit Announcement / Classified", sw: "Wasilisha Tangazo", ar: "إرسال إعلان مبوب", fr: "Déposer une annonce" },
+    reconnect: { en: "Reconnections & Love Segments", sw: "Vipindi vya Upatanisho na Mapenzi", ar: "فقرات المصالحة والعلاقات", fr: "Réconciliation et relations" },
+    track: { en: "Track Advert Status", sw: "Fuatilia Hali ya Tangazo", ar: "تتبع حالة الإعلان", fr: "Suivre une annonce" },
+    community: { en: "Community", sw: "Jamii", ar: "المجتمع", fr: "Communauté" },
+    enquiries: { en: "Listener Enquiries", sw: "Maswali ya Wasikilizaji", ar: "استفسارات المستمعين", fr: "Demandes des auditeurs" },
   } as const;
   const navItems = [
     { label: t.nav.home, href: "/" },
-    { label: groupLabels.listen[locale], href: "/programmes", children: [{ label: t.nav.listen, href: "/#listen-live" }, { label: t.nav.programmes, href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
-    { label: t.nav.news, href: "/news" },
-    { label: groupLabels.community[locale], href: "/contact", children: [{ label: t.nav.contact, href: "/contact" }, { label: t.nav.staff, href: "/staff" }, { label: t.nav.support, href: "/support" }] },
-    { label: groupLabels.more[locale], href: "/about", children: [{ label: t.nav.about, href: "/about" }, { label: t.nav.careers, href: "/careers" }] },
+    { label: t.nav.programmes, href: "/programmes", children: [{ label: t.nav.programmes, href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
+    { label: labels.newsroom[locale], href: "/news" },
+    { label: labels.adverts[locale], href: "/adverts", children: [{ label: labels.submit[locale], href: "/announcements/submit" }, { label: labels.reconnect[locale], href: "/adverts/reconnect" }, { label: labels.track[locale], href: "/adverts/track" }, { label: t.monetization.data, href: "/monetization/data-licensing" }, { label: t.monetization.corporate, href: "/monetization/corporate" }, { label: t.monetization.diaspora, href: "/support/diaspora" }] },
+    { label: labels.more[locale], href: "/about", children: [{ label: labels.community[locale], href: "/contact" }, { label: t.nav.about, href: "/about" }, { label: t.nav.staff, href: "/staff" }, { label: t.nav.careers, href: "/careers" }, { label: t.nav.contact, href: "/contact" }, { label: labels.enquiries[locale], href: "/contact?topic=listener_enquiry" }] },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -104,15 +109,11 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
           </nav>
 
           <div className="nav-actions">
-            <OnAirBadge />
             <GlobalSearch />
+            <NotificationOptIn />
             <ThemeToggle />
             <AccessibilityMenu />
             <LanguageSwitcher />
-            <a className="listen-button" href="#listen-live">
-              <HeadphonesIcon />
-              <span>{t.nav.listen}</span>
-            </a>
             <button
               className="mobile-toggle"
               type="button"

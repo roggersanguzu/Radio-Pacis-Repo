@@ -15,6 +15,7 @@ const revealSelector = [
   ".support-grid article",
   ".section-heading",
   ".programme-toolbar",
+  ".platform-card",
 ].join(",");
 
 export function ScrollMotion() {
