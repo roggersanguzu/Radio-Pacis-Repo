@@ -11,7 +11,6 @@ import type { defaultSettings } from "@/lib/content";
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { useI18n } from "@/components/i18n-provider";
 import { GlobalSearch } from "@/components/nav/GlobalSearch";
-import { NotificationOptIn } from "@/components/notification-opt-in";
 import { newsroomCategories } from "@/components/news-subnav";
 
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
@@ -113,7 +112,6 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
 
           <div className="nav-actions">
             <GlobalSearch />
-            <NotificationOptIn />
             <ThemeToggle />
             <AccessibilityMenu />
             <LanguageSwitcher />
