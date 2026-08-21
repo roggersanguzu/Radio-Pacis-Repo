@@ -138,7 +138,7 @@ export function AdminShell({ user, children, theme }: { user: SessionUser; child
     <button className="admin-drawer-backdrop" type="button" aria-label="Close administration menu" tabIndex={drawerOpen ? 0 : -1} onClick={() => { setDrawerOpen(false); drawerToggleRef.current?.focus(); }} />
     <aside className="admin-sidebar" id="admin-sidebar" ref={sidebarRef} aria-label="Administration menu">
       <Link className="admin-brand" href="/admin/overview" onClick={() => setDrawerOpen(false)}>
-        <Image src="/brand/radio-pacis-app-icon-192.png" alt="Radio Pacis" width={64} height={64} />
+        <Image src="/brand/radio-pacis-favicon.png" alt="Radio Pacis" width={64} height={64} />
         <span><strong>Radio Pacis</strong><small>Control Plane</small></span>
       </Link>
       <nav aria-label="Administration">

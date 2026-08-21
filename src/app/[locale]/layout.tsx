@@ -50,8 +50,7 @@ const baseMetadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/brand/radio-pacis-app-icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/brand/radio-pacis-app-icon-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/brand/radio-pacis-favicon.png", type: "image/png", sizes: "512x512" },
     ],
     apple: [{ url: "/brand/radio-pacis-apple-touch.png", sizes: "180x180", type: "image/png" }],
   },
@@ -150,7 +149,7 @@ export default async function RootLayout({
         <Script id="radio-pacis-preferences" strategy="beforeInteractive">{preferenceScript}</Script>
         <I18nProvider locale={locale} dictionary={dictionary}>
         <AutomaticTranslator />
-        <JsonLd id="radio-pacis-organization" data={{ "@context": "https://schema.org", "@graph": [{ "@type": ["RadioStation", "Organization"], "@id": `${siteUrl}/#organization`, name: "Radio Pacis", url: siteUrl, logo: `${siteUrl}/brand/radio-pacis-app-icon-512.png`, areaServed: ["West Nile", "Northern Uganda"] }, ...stations.map(station => ({ "@type": "BroadcastService", "@id": `${siteUrl}/#${station.location.toLowerCase()}-service`, name: `Radio Pacis ${station.location} ${station.frequency}`, broadcaster: { "@id": `${siteUrl}/#organization` }, broadcastDisplayName: station.frequency, areaServed: station.location, broadcastAffiliateOf: { "@id": `${siteUrl}/#organization` } }))] }} />
+        <JsonLd id="radio-pacis-organization" data={{ "@context": "https://schema.org", "@graph": [{ "@type": ["RadioStation", "Organization"], "@id": `${siteUrl}/#organization`, name: "Radio Pacis", url: siteUrl, logo: `${siteUrl}/brand/radio-pacis-favicon.png`, areaServed: ["West Nile", "Northern Uganda"] }, ...stations.map(station => ({ "@type": "BroadcastService", "@id": `${siteUrl}/#${station.location.toLowerCase()}-service`, name: `Radio Pacis ${station.location} ${station.frequency}`, broadcaster: { "@id": `${siteUrl}/#organization` }, broadcastDisplayName: station.frequency, areaServed: station.location, broadcastAffiliateOf: { "@id": `${siteUrl}/#organization` } }))] }} />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

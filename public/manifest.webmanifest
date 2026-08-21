@@ -14,13 +14,7 @@
   "categories": ["news", "music", "entertainment"],
   "icons": [
     {
-      "src": "/brand/radio-pacis-app-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/brand/radio-pacis-app-icon-512.png",
+      "src": "/brand/radio-pacis-favicon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

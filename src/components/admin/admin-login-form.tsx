@@ -48,7 +48,7 @@ export function AdminLoginForm() {
       <header className="admin-login-brand">
         <span>
           <Image
-            src="/brand/radio-pacis-app-icon-192.png"
+            src="/brand/radio-pacis-favicon.png"
             alt="Radio Pacis"
             width={80}
             height={80}

@@ -51,7 +51,7 @@ export function Footer({ settings, stations }: { settings: typeof defaultSetting
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <section className={styles.identity} aria-labelledby="footer-radio-pacis">
-          <span className={styles.logo}><Image src="/brand/radio-pacis-app-icon-192.png" alt="Radio Pacis station logo" width={72} height={72}/></span>
+          <span className={styles.logo}><Image src="/brand/radio-pacis-favicon.png" alt="Radio Pacis station logo" width={72} height={72}/></span>
           <h2 id="footer-radio-pacis">Radio Pacis</h2>
           <strong>{t.tagline}</strong>
           <p>{t.footer.description}</p>

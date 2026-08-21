@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json() as { title?: string; body?: string; url?: string; icon?: string; sponsored?: boolean };
     const title = String(body.title || "").trim().slice(0, 90); const message = String(body.body || "").trim().slice(0, 240);
-    const url = String(body.url || "/en").trim(); const icon = String(body.icon || "/brand/radio-pacis-app-icon-192.png").trim();
+    const url = String(body.url || "/en").trim(); const icon = String(body.icon || "/brand/radio-pacis-favicon.png").trim();
     if (!title || !message || !url.startsWith("/")) return NextResponse.json({ error: "Title, message and an internal deep link are required." }, { status: 400 });
     configureWebPush(); await connectDatabase();
     const subscriptions = await PushSubscriptionModel.find({ active: true }).lean();

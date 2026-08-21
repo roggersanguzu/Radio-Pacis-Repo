@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <img
-            src={`${url.origin}/brand/radio-pacis-app-icon-192.png`}
+            src={`${url.origin}/brand/radio-pacis-favicon.png`}
             width="86"
             height="86"
             style={{

@@ -19008,6 +19008,14 @@ fieldset {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.admin-sidebar nav a span {
+  flex: 1 1 auto;
+  color: inherit;
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+}
 .admin-nav-group > div {
   position: relative;
   margin-left: 23px;
@@ -19037,6 +19045,10 @@ fieldset {
 }
 
 @media (max-width: 900px) {
+  .admin-sidebar nav a {
+    font-size: 0.78rem !important;
+    text-align: left;
+  }
   .admin-nav-group summary span { flex: 1; }
   .admin-nav-group > div a { padding-inline: 12px !important; }
 }

@@ -94,7 +94,7 @@ export function NotificationConsole() {
             Station icon or logo
             <input
               name="icon"
-              defaultValue="/brand/radio-pacis-app-icon-192.png"
+              defaultValue="/brand/radio-pacis-favicon.png"
             />
           </label>
           <label className="notification-sponsored">

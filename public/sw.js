@@ -22,7 +22,7 @@ self.addEventListener("push", event => {
   const sponsored = Boolean(payload.sponsored);
   event.waitUntil(self.registration.showNotification(payload.title || "Radio Pacis", {
     body: `${sponsored ? "Sponsored · " : ""}${payload.body || ""}`,
-    icon: payload.icon || "/brand/radio-pacis-app-icon-192.png",
+    icon: payload.icon || "/brand/radio-pacis-favicon.png",
     badge: "/brand/radio-pacis-favicon.png",
     tag: payload.tag || (sponsored ? "radio-pacis-sponsored" : "radio-pacis-breaking-news"),
     renotify: true,

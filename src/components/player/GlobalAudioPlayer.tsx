@@ -166,7 +166,7 @@ export function GlobalAudioPlayer({
       album: `${station.frequency} · Live Radio`,
       artwork: [
         {
-          src: station.artwork || "/brand/radio-pacis-app-icon-512.png",
+          src: station.artwork || "/brand/radio-pacis-favicon.png",
           sizes: "512x512",
           type: "image/png",
         },

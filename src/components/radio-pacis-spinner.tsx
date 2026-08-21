@@ -8,7 +8,7 @@ export function RadioPacisSpinner({ compact = false, label = "Loading Radio Paci
       <svg className="spinner-ring spinner-ring-secondary" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44"/></svg>
       <span className="spinner-orbit">{Array.from({ length: 4 }, (_, index) => <i key={index}/>)}</span>
       <span className="spinner-signal spinner-signal-left"><i/><i/></span><span className="spinner-signal spinner-signal-right"><i/><i/></span>
-      <span className="spinner-logo"><Image src="/brand/radio-pacis-app-icon-192.png" alt="" width={76} height={76} priority /></span>
+      <span className="spinner-logo"><Image src="/brand/radio-pacis-favicon.png" alt="" width={76} height={76} priority /></span>
     </div>
     <span className="spinner-kicker">Radio Pacis</span>
     <strong>Peace of Christ for All</strong>
