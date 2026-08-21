@@ -19212,6 +19212,10 @@ fieldset {
 /* Hero advert types extend the carousel without replacing its scene animation. */
 .hero-slide-image_ad .hero-carousel-meta span,
 .hero-slide-text_ad .hero-carousel-meta span { color: #ffe17a; }
+.hero-slide-image_ad .hero-carousel-scenes > div.active,
+.hero-slide-text_ad .hero-carousel-scenes > div.active { animation-duration: 10.5s; }
+.hero-slide-image_ad .hero-carousel-controls > div button.active i,
+.hero-slide-text_ad .hero-carousel-controls > div button.active i { animation-duration: 10.5s; }
 .hero-carousel-ui.animated-text-ad .hero-carousel-meta { overflow: hidden; }
 .hero-carousel-ui.animated-text-ad .hero-carousel-meta > * { animation: hero-ad-copy-in .72s cubic-bezier(.16,1,.3,1) both; }
 .hero-carousel-ui.animated-text-ad .hero-carousel-meta strong { animation-delay: .1s; }
