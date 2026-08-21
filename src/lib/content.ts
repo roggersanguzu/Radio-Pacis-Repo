@@ -109,6 +109,7 @@ function staticNews() {
 
 export type HeroSlide = {
   id: string;
+  kind?: "editorial" | "image_ad" | "text_ad";
   image: string;
   label: string;
   headline: string;
@@ -119,6 +120,7 @@ export type HeroSlide = {
 export const defaultHeroSlides: HeroSlide[] = [
   {
     id: "studio-wide",
+    kind: "editorial",
     image: "/media/home/pacis-studio-wide.jpg",
     label: "Live from Arua",
     headline: "Inside the home of Radio Pacis",
@@ -127,6 +129,7 @@ export const defaultHeroSlides: HeroSlide[] = [
   },
   {
     id: "studio-team",
+    kind: "editorial",
     image: "/media/home/pacis-studio.jpg",
     label: "Community broadcasting",
     headline: "Local voices. Trusted conversations.",
@@ -135,6 +138,7 @@ export const defaultHeroSlides: HeroSlide[] = [
   },
   {
     id: "station-cover",
+    kind: "editorial",
     image: "/media/home/station-cover.jpg",
     label: "Peace of Christ for all",
     headline: "Broadcasting across Northern Uganda",
@@ -197,18 +201,16 @@ export async function getSiteSettings() {
     const stored = await SiteSettings.findOne({ key: "primary" }).lean();
     const storedSlides = (stored as { heroSlides?: HeroSlide[] } | null)
       ?.heroSlides;
-    return withCloudinaryBanners(
-      JSON.parse(
+    return JSON.parse(
         JSON.stringify({
           ...defaultSettings,
           ...(stored || {}),
           heroSlides:
             Array.isArray(storedSlides) && storedSlides.length
-              ? storedSlides.slice(0, 4)
+              ? storedSlides.slice(0, 8)
               : defaultHeroSlides,
         }),
-      ),
-    );
+      );
   } catch {
     return defaultSettings;
   }

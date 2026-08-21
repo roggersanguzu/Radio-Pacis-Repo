@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { isTrustedPodcastAudioUrl } from "@/lib/media-url";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { newsroomCategories } from "@/components/news-subnav";
 
 type Item = {
   _id: string;
@@ -133,6 +135,9 @@ export function ContentManager({
     event.preventDefault();
     const form = event.currentTarget;
     const body = Object.fromEntries(new FormData(form));
+    const intent = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+    if (intent === "draft") body.status = "draft";
+    if (intent === "publish") body.status = "published";
     setSaving(true);
     setMessage(
       body.status === "published" ? "Publishing content…" : "Saving content…",
@@ -202,6 +207,7 @@ export function ContentManager({
   const publishedHere = items.filter(
     (item) => item.status === "published",
   ).length;
+  const draftsHere = items.filter((item) => item.status === "draft").length;
   const podcastsHere = items.filter((item) => item.type === "podcast").length;
   const quickTypes = [
     ["", "All content", "A"],
@@ -258,7 +264,7 @@ export function ContentManager({
           </article>
           <article>
             <span>Drafts here</span>
-            <strong>{loading ? "Loading" : publishedHere}</strong>
+            <strong>{loading ? "Loading" : draftsHere}</strong>
             <small>Awaiting editorial review</small>
           </article>
           <article>
@@ -357,11 +363,7 @@ export function ContentManager({
             </label>
             <label>
               Category
-              <input
-                name="category"
-                defaultValue={editing?.category}
-                placeholder="Community, Faith, News…"
-              />
+              {editorType === "news" ? <select name="category" defaultValue={editing?.category || "Others"} required>{newsroomCategories.map(category => <option value={category.name} key={category.name}>{category.icon} {category.name}</option>)}</select> : <input name="category" defaultValue={editing?.category} placeholder="Community, Faith, Programme…" />}
             </label>
             {hasLocation && (
               <label>
@@ -491,10 +493,7 @@ export function ContentManager({
                 defaultValue={editing?.excerpt}
               />
             </label>
-            <label className="wide">
-              Full content
-              <textarea name="body" rows={7} defaultValue={editing?.body} />
-            </label>
+            <div className="wide admin-full-content-field"><span>Full content</span><RichTextEditor name="body" initialValue={editing?.body} /></div>
             {editorType === "announcement" && (
               <>
                 <label>
@@ -547,9 +546,12 @@ export function ContentManager({
             )}
           </div>
           <div>
+            <button className="admin-secondary admin-save-draft" type="submit" name="intent" value="draft" disabled={imageUploading || saving}>Save draft</button>
             <button
               className="admin-primary"
               type="submit"
+              name="intent"
+              value={editing ? "save" : "publish"}
               disabled={imageUploading || saving}
             >
               {imageUploading
@@ -558,7 +560,7 @@ export function ContentManager({
                   ? "Publishing…"
                   : editing
                     ? "Save changes"
-                    : "Create content"}
+                    : "Publish now"}
             </button>
             <button
               className="admin-secondary"

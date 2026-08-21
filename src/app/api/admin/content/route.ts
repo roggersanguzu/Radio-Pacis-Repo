@@ -5,6 +5,7 @@ import { Content } from "@/models/Content";
 import { revalidatePath } from "next/cache";
 import { buildLocalizations } from "@/lib/translation";
 import { isTrustedPodcastAudioUrl } from "@/lib/media-url";
+import { cleanEditorialHtml, normalizeNewsCategory } from "@/lib/editorial-content";
 
 function slugify(value: string) { return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
 
@@ -33,6 +34,8 @@ export async function POST(request: Request) {
   try {
     await connectDatabase(); const body = await request.json();
     if (!body.title || !body.type) return NextResponse.json({ error: "Title and content type are required." }, { status: 400 });
+    body.body = cleanEditorialHtml(body.body);
+    if (body.type === "news") body.category = normalizeNewsCategory(body.category);
     const audioUrl = String(body.audioUrl || "").trim(); const series = String(body.series || "").trim(); delete body.audioUrl; delete body.series;
     if (body.type === "podcast") {
       if (!isTrustedPodcastAudioUrl(audioUrl)) return NextResponse.json({ error: "Upload podcast audio through Media Studio before publishing." }, { status: 400 });

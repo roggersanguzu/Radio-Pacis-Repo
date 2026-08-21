@@ -158,7 +158,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           slide.image,
         ),
     )
-    .slice(0, 4);
+    .slice(0, 8);
   const heroSlides = enabledHeroSlides.length
     ? enabledHeroSlides
     : defaultHeroSlides.slice(0, 1);

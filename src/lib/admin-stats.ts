@@ -6,6 +6,7 @@ import { RadioStation } from "@/models/RadioStation";
 import { User } from "@/models/User";
 import { Subscriber } from "@/models/Subscriber";
 import { ScheduleEntry } from "@/models/ScheduleEntry";
+import { HeroAdvert } from "@/models/HeroAdvert";
 import { stations as fallbackStations } from "@/data/site";
 import latestNews from "../../latest-news.json";
 
@@ -28,6 +29,7 @@ async function getDatabaseAdminStats() {
     activity,
     recentContent,
     liveStations,
+    advertMetrics,
   ] = await Promise.all([
     Content.countDocuments({ status: "published" }),
     Content.countDocuments({ status: "draft" }),
@@ -64,6 +66,7 @@ async function getDatabaseAdminStats() {
       .select({ title: 1, type: 1, status: 1, createdAt: 1 })
       .lean(),
     RadioStation.find({ active: true }).sort({ sortOrder: 1 }).lean(),
+    HeroAdvert.aggregate([{ $group: { _id: null, uploaded: { $sum: 1 }, active: { $sum: { $cond: [{ $eq: ["$status", "active"] }, 1, 0] } }, impressions: { $sum: "$impressions" }, clicks: { $sum: "$clicks" } } }]),
   ]);
   const activityMap = new Map(activity.map((item) => [item._id, item.count]));
   const dailyActivity = Array.from({ length: 7 }, (_, index) => {
@@ -124,6 +127,7 @@ async function getDatabaseAdminStats() {
       dailyActivity,
       recentContent,
       onAir,
+      heroAdverts: advertMetrics[0] || { uploaded: 0, active: 0, impressions: 0, clicks: 0 },
     }),
   );
 }
@@ -169,6 +173,7 @@ function getOfflineAdminStats() {
       start: "Now",
       accent: station.accent,
     })),
+    heroAdverts: { uploaded: 0, active: 0, impressions: 0, clicks: 0 },
     databaseAvailable: false,
   };
 }

@@ -3,12 +3,13 @@ import { Schema, model, models } from "mongoose";
 const HeroSlideSchema = new Schema(
   {
     id: { type: String, required: true, maxlength: 80 },
+    kind: { type: String, enum: ["editorial", "image_ad", "text_ad"], default: "editorial" },
     image: {
       type: String,
       required: true,
       maxlength: 300,
       match:
-        /^\/(?:media|uploads)\/(?:[^.]{0,200}\.)?(?:jpe?g|png|webp|gif|avif)$/i,
+        /^(?:\/(?:media|uploads)\/.+\.(?:jpe?g|png|webp|gif|avif)|https:\/\/res\.cloudinary\.com\/.+)$/i,
     },
     label: { type: String, default: "", maxlength: 80 },
     headline: { type: String, default: "", maxlength: 140 },
@@ -66,8 +67,8 @@ const SiteSettingsSchema = new Schema(
       type: [HeroSlideSchema],
       default: [],
       validate: {
-        validator: (slides: unknown[]) => slides.length <= 4,
-        message: "The hero carousel supports a maximum of four slides.",
+        validator: (slides: unknown[]) => slides.length <= 8,
+        message: "The hero carousel supports a maximum of eight slides.",
       },
     },
     socialLinks: { type: Schema.Types.Mixed, default: {} },

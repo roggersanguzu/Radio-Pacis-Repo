@@ -39,7 +39,7 @@ const linkGroups: Array<{ label: string; icon: string; links: AdminLink[] }> = [
   ] },
   { label: "System Settings", icon: "⚙", links: [
     ["My account", "/admin/account", "●", "any"],
-    ["Site settings", "/admin/settings", "⚙", "system.manage"],
+    ["Site settings & hero adverts", "/admin/settings", "⚙", "any"],
     ["Team & admins", "/admin/users", "♙", "users.manage"],
   ] },
 ];

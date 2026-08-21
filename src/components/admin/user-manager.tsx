@@ -138,7 +138,9 @@ export function UserManager() {
                 : "Never"}
             </span>
             <span>
+              <div className="user-access-actions">
               <button
+                className="user-suspension-toggle"
                 disabled={user.protectedAccount}
                 onClick={() =>
                   update(user._id, {
@@ -154,6 +156,7 @@ export function UserManager() {
                     : "Activate"}
               </button>
               {!user.protectedAccount && <button className="user-password-reset-toggle" type="button" onClick={() => setResetUser(resetUser === user._id ? null : user._id)}>Reset password</button>}
+              </div>
               {resetUser === user._id && <form className="user-password-reset" onSubmit={event => resetPassword(event, user._id)}><label><span>New temporary password</span><input name="password" type="password" minLength={12} autoComplete="new-password" required /></label><button type="submit">Save password</button></form>}
             </span>
           </div>
