@@ -33,7 +33,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
     { label: t.nav.home, href: "/" },
     { label: t.nav.about, href: "/about" },
     { label: "Shows", href: "/programmes", children: [{ label: "All Shows", href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
-    { label: labels.newsroom[locale], href: "/news", children: newsroomCategories.map(category => ({ label: category.name, href: `/news?category=${encodeURIComponent(category.name)}` })) },
+    { id: "newsroom", label: labels.newsroom[locale], href: "/news", children: newsroomCategories.map(category => ({ label: category.name, href: `/news?category=${encodeURIComponent(category.name)}` })) },
     { label: labels.adverts[locale], href: "/adverts", children: [{ label: labels.submit[locale], href: "/announcements/submit" }, { label: labels.reconnect[locale], href: "/adverts/reconnect" }, { label: labels.track[locale], href: "/adverts/track" }, { label: t.monetization.data, href: "/monetization/data-licensing" }, { label: t.monetization.corporate, href: "/monetization/corporate" }, { label: t.monetization.diaspora, href: "/support/diaspora" }] },
     { label: labels.more[locale], href: "/staff", children: [{ label: t.nav.staff, href: "/staff" }, { label: t.nav.careers, href: "/careers" }, { label: "Support Radio Pacis", href: "/support" }, { label: labels.community[locale], href: "/contact?topic=community" }, { label: labels.enquiries[locale], href: "/contact?topic=listener_enquiry" }] },
     { label: t.nav.contact, href: "/contact" },
@@ -89,7 +89,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
                   : currentPath.startsWith(item.href) || item.children?.some(child => currentPath.startsWith(child.href)) === true;
               return (
                 <div
-                  className={`nav-item ${item.children ? "has-submenu" : ""} ${active ? "is-active" : ""}`}
+                  className={`nav-item ${item.children ? "has-submenu" : ""} ${item.id === "newsroom" ? "nav-item-newsroom" : ""} ${active ? "is-active" : ""}`}
                   key={item.label}
                 >
                   <Link href={localize(item.href)}>
@@ -140,10 +140,10 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
         <div className="container">
           {navItems.map((item) =>
             item.children ? (
-              <details key={item.label} open={currentPath.startsWith(item.href) || item.children.some(child => currentPath.startsWith(child.href.split("?")[0]))}>
+              <details className={item.id === "newsroom" ? "mobile-newsroom-nav" : undefined} key={item.label} open={currentPath.startsWith(item.href) || item.children.some(child => currentPath.startsWith(child.href.split("?")[0]))}>
                 <summary>
                   {item.label}
-                  <ChevronDown />
+                  <ChevronDown className="mobile-nav-chevron" focusable="false" />
                 </summary>
                 <Link className="mobile-parent-link" href={localize(item.href)} onClick={() => setMenuOpen(false)}>
                   {t.nav.overview}
