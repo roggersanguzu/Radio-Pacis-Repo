@@ -6,7 +6,10 @@ const featuredProgrammeOrder = [
 ] as const;
 
 function programmeKey(value: string) {
-  return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return value
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 const featuredRanks = new Map(
@@ -20,7 +23,10 @@ export function orderProgrammes<T extends { title: string }>(items: T[]) {
       const leftRank = featuredRanks.get(programmeKey(left.item.title));
       const rightRank = featuredRanks.get(programmeKey(right.item.title));
       if (leftRank !== undefined || rightRank !== undefined)
-        return (leftRank ?? Number.MAX_SAFE_INTEGER) - (rightRank ?? Number.MAX_SAFE_INTEGER);
+        return (
+          (leftRank ?? Number.MAX_SAFE_INTEGER) -
+          (rightRank ?? Number.MAX_SAFE_INTEGER)
+        );
       return left.originalIndex - right.originalIndex;
     })
     .map(({ item }) => item);

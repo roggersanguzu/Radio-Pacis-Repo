@@ -12,6 +12,7 @@ import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { useI18n } from "@/components/i18n-provider";
 import { GlobalSearch } from "@/components/nav/GlobalSearch";
 import { NotificationOptIn } from "@/components/notification-opt-in";
+import { newsroomCategories } from "@/components/news-subnav";
 
 export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   const pathname = usePathname();
@@ -30,10 +31,12 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
   } as const;
   const navItems = [
     { label: t.nav.home, href: "/" },
-    { label: t.nav.programmes, href: "/programmes", children: [{ label: t.nav.programmes, href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
-    { label: labels.newsroom[locale], href: "/news" },
+    { label: t.nav.about, href: "/about" },
+    { label: "Shows", href: "/programmes", children: [{ label: "All Shows", href: "/programmes" }, { label: t.nav.schedule, href: "/programmes/schedule" }, { label: t.nav.podcasts, href: "/programmes/podcasts" }] },
+    { label: labels.newsroom[locale], href: "/news", children: newsroomCategories.map(category => ({ label: category.name, href: `/news?category=${encodeURIComponent(category.name)}` })) },
     { label: labels.adverts[locale], href: "/adverts", children: [{ label: labels.submit[locale], href: "/announcements/submit" }, { label: labels.reconnect[locale], href: "/adverts/reconnect" }, { label: labels.track[locale], href: "/adverts/track" }, { label: t.monetization.data, href: "/monetization/data-licensing" }, { label: t.monetization.corporate, href: "/monetization/corporate" }, { label: t.monetization.diaspora, href: "/support/diaspora" }] },
-    { label: labels.more[locale], href: "/about", children: [{ label: labels.community[locale], href: "/contact" }, { label: t.nav.about, href: "/about" }, { label: t.nav.staff, href: "/staff" }, { label: t.nav.careers, href: "/careers" }, { label: t.nav.contact, href: "/contact" }, { label: labels.enquiries[locale], href: "/contact?topic=listener_enquiry" }] },
+    { label: labels.more[locale], href: "/staff", children: [{ label: t.nav.staff, href: "/staff" }, { label: t.nav.careers, href: "/careers" }, { label: "Support Radio Pacis", href: "/support" }, { label: labels.community[locale], href: "/contact?topic=community" }, { label: labels.enquiries[locale], href: "/contact?topic=listener_enquiry" }] },
+    { label: t.nav.contact, href: "/contact" },
   ];
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -86,12 +89,12 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
                   : currentPath.startsWith(item.href) || item.children?.some(child => currentPath.startsWith(child.href)) === true;
               return (
                 <div
-                  className={`nav-item ${active ? "is-active" : ""}`}
+                  className={`nav-item ${item.children ? "has-submenu" : ""} ${active ? "is-active" : ""}`}
                   key={item.label}
                 >
                   <Link href={localize(item.href)}>
                     {item.label}
-                    {item.children && <ChevronDown className="nav-chevron" />}
+                    {item.children && <ChevronDown className="nav-chevron" focusable="false" />}
                   </Link>
                   {item.children && (
                     <div className="dropdown">
@@ -137,7 +140,7 @@ export function SiteHeader({ settings }: { settings: typeof defaultSettings }) {
         <div className="container">
           {navItems.map((item) =>
             item.children ? (
-              <details key={item.label} open={currentPath.startsWith(item.href)}>
+              <details key={item.label} open={currentPath.startsWith(item.href) || item.children.some(child => currentPath.startsWith(child.href.split("?")[0]))}>
                 <summary>
                   {item.label}
                   <ChevronDown />

@@ -45,47 +45,81 @@ export function InquiryManager() {
     void load();
   }
 
-  return <>
-    <div className="admin-page-heading">
-      <div>
-        <span>Listener relationship desk</span>
-        <h1>Enquiries & requests</h1>
-        <p>Every question, song request, news tip and partnership request in one accountable inbox.</p>
+  return (
+    <>
+      <div className="admin-page-heading">
+        <div>
+          <span>Listener relationship desk</span>
+          <h1>Enquiries & requests</h1>
+          <p>
+            Every question, song request, news tip and partnership request in
+            one accountable inbox.
+          </p>
+        </div>
+        <span className="admin-count">
+          {items.filter((item) => item.status === "new").length} new
+        </span>
       </div>
-      <span className="admin-count">{items.filter((item) => item.status === "new").length} new</span>
-    </div>
-    <p className="admin-flash">{message}</p>
-    <div className="inquiry-list">
-      {items.length === 0
-        ? <div className="admin-empty">No submissions yet, or MongoDB is not connected.</div>
-        : items.map((item) => <article key={item._id}>
-          <div className="inquiry-meta">
-            <span className={`status-${item.status}`}>{item.status.replace("_", " ")}</span>
-            <small>{item.reference} · {new Date(item.createdAt).toLocaleString()}</small>
+      <p className="admin-flash">{message}</p>
+      <div className="inquiry-list">
+        {items.length === 0 ? (
+          <div className="admin-empty">
+            No submissions yet, or MongoDB is not connected.
           </div>
-          <h2>{item.name}</h2>
-          <div className="inquiry-contact">
-            <a href={`mailto:${item.email}`}>{item.email}</a>
-            {item.phone && <a href={`tel:${item.phone}`}>{item.phone}</a>}
-            <span>{item.topic.replaceAll("_", " ")}</span>
-          </div>
-          {item.details && Object.keys(item.details).length > 0 && <dl className="inquiry-details">
-            {Object.entries(item.details).map(([key, value]) => <div key={key}>
-              <dt>{key.replace(/([A-Z])/g, " $1")}</dt>
-              <dd>{key === "mediaLink" ? <a href={value} target="_blank" rel="noreferrer">Open recording ↗</a> : value}</dd>
-            </div>)}
-          </dl>}
-          <p>{item.message}</p>
-          <div className="inquiry-actions">
-            <select value={item.status} onChange={(event) => update(item._id, event.target.value)}>
-              <option value="new">New</option>
-              <option value="in_progress">In progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="spam">Spam</option>
-            </select>
-            <a href={`mailto:${item.email}?subject=Re: ${item.reference}`}>Reply by email ↗</a>
-          </div>
-        </article>)}
-    </div>
-  </>;
+        ) : (
+          items.map((item) => (
+            <article key={item._id}>
+              <div className="inquiry-meta">
+                <span className={`status-${item.status}`}>
+                  {item.status.replace("_", " ")}
+                </span>
+                <small>
+                  {item.reference} · {new Date(item.createdAt).toLocaleString()}
+                </small>
+              </div>
+              <h2>{item.name}</h2>
+              <div className="inquiry-contact">
+                <a href={`mailto:${item.email}`}>{item.email}</a>
+                {item.phone && <a href={`tel:${item.phone}`}>{item.phone}</a>}
+                <span>{item.topic.replaceAll("_", " ")}</span>
+              </div>
+              {item.details && Object.keys(item.details).length > 0 && (
+                <dl className="inquiry-details">
+                  {Object.entries(item.details).map(([key, value]) => (
+                    <div key={key}>
+                      <dt>{key.replace(/([A-Z])/g, " $1")}</dt>
+                      <dd>
+                        {key === "mediaLink" ? (
+                          <a href={value} target="_blank" rel="noreferrer">
+                            Open recording ↗
+                          </a>
+                        ) : (
+                          value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p>{item.message}</p>
+              <div className="inquiry-actions">
+                <select
+                  value={item.status}
+                  onChange={(event) => update(item._id, event.target.value)}
+                >
+                  <option value="new">New</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="spam">Spam</option>
+                </select>
+                <a href={`mailto:${item.email}?subject=Re: ${item.reference}`}>
+                  Reply by email ↗
+                </a>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </>
+  );
 }

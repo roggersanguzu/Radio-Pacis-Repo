@@ -26,9 +26,15 @@ export async function GET(request: Request) {
   if (!station) return NextResponse.json({ error: "Station required." }, { status: 400 });
   await connectDatabase();
   const since = new Date(Date.now() - 60_000);
-  const [rows, cumulative] = await Promise.all([
+  const historySince = new Date(Date.now() - 7 * 24 * 60 * 60_000);
+  const [rows, cumulative, dailyRows] = await Promise.all([
     ListenerReaction.find({ station, createdAt: { $gte: since } }).select("reaction createdAt -_id").lean(),
     ListenerReaction.aggregate([{ $match: { station } }, { $group: { _id: "$reaction", count: { $sum: 1 } } }]),
+    ListenerReaction.aggregate([
+      { $match: { station, createdAt: { $gte: historySince } } },
+      { $group: { _id: { day: { $dateToString: { date: "$createdAt", format: "%Y-%m-%d", timezone: "Africa/Kampala" } }, reaction: "$reaction" }, count: { $sum: 1 }, firstAt: { $min: "$createdAt" }, lastAt: { $max: "$createdAt" } } },
+      { $sort: { "_id.day": -1 } },
+    ]),
   ]);
   const totals = { agree: 0, clap: 0, sad: 0, fire: 0 };
   for (const item of cumulative) if (item._id in totals) totals[item._id as keyof typeof totals] = item.count;
@@ -40,5 +46,14 @@ export async function GET(request: Request) {
     const bucket = 11 - Math.min(11, Math.floor(age / 5000));
     series[bucket][row.reaction as keyof typeof windowTotals]++;
   }
-  return NextResponse.json({ station, windowSeconds: 60, totals, windowTotals, series, generatedAt: new Date().toISOString() });
+  const daily = new Map<string, { date: string; agree: number; clap: number; sad: number; fire: number; total: number; firstAt: Date; lastAt: Date }>();
+  for (const row of dailyRows) {
+    const entry = daily.get(row._id.day) || { date: row._id.day, agree: 0, clap: 0, sad: 0, fire: 0, total: 0, firstAt: row.firstAt, lastAt: row.lastAt };
+    if (row._id.reaction in totals) entry[row._id.reaction as keyof typeof totals] = row.count;
+    entry.total += row.count;
+    if (row.firstAt < entry.firstAt) entry.firstAt = row.firstAt;
+    if (row.lastAt > entry.lastAt) entry.lastAt = row.lastAt;
+    daily.set(row._id.day, entry);
+  }
+  return NextResponse.json({ station, windowSeconds: 60, totals, windowTotals, series, daily: [...daily.values()], historyDays: 7, generatedAt: new Date().toISOString() });
 }

@@ -14,7 +14,14 @@ const UserSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: [...adminRoles, "admin", "editor", "SUPER_ADMIN", "ADMIN", "EDITOR"],
+      enum: [
+        ...adminRoles,
+        "admin",
+        "editor",
+        "SUPER_ADMIN",
+        "ADMIN",
+        "EDITOR",
+      ],
       default: "content_editor_lead",
     },
     status: { type: String, enum: ["active", "suspended"], default: "active" },

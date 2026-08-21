@@ -7,8 +7,7 @@ import { GlobalAudioPlayer } from "@/components/player/GlobalAudioPlayer";
 import { JsonLd } from "@/components/json-ld";
 import { I18nProvider } from "@/components/i18n-provider";
 import { getDictionary } from "@/i18n/dictionaries";
-import { isLocale } from "@/i18n/config";
-import { notFound } from "next/navigation";
+import { defaultLocale, isLocale } from "@/i18n/config";
 import { headers } from "next/headers";
 import { AutomaticTranslator } from "@/components/automatic-translator";
 import Script from "next/script";
@@ -139,8 +138,10 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }>) {
   const { locale: requestedLocale } = await params;
-  if (!isLocale(requestedLocale)) notFound();
-  const locale = requestedLocale;
+  // Locale validation and redirects happen in proxy.ts. Avoid calling notFound()
+  // from a root layout: Next cannot render a root HTTP-access fallback across
+  // this app's multiple root layouts (public, admin, and studio).
+  const locale = isLocale(requestedLocale) ? requestedLocale : defaultLocale;
   const dictionary = await getDictionary(locale);
   const [settings, stations] = await Promise.all([getSiteSettings(), getLiveStations()]);
   return (

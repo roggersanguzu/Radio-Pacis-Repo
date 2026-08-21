@@ -6,7 +6,8 @@ export function configureCloudinary() {
   const cloud_name = process.env.CLOUDINARY_CLOUD_NAME;
   const api_key = process.env.CLOUDINARY_API_KEY;
   const api_secret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloud_name || !api_key || !api_secret) throw new Error("Cloudinary is not configured in .env.");
+  if (!cloud_name || !api_key || !api_secret)
+    throw new Error("Cloudinary is not configured in .env.");
   cloudinary.config({ cloud_name, api_key, api_secret, secure: true });
   return cloudinary;
 }
@@ -31,14 +32,31 @@ export function cloudinaryImageUrl(publicIdOrUrl: string, width = 1200) {
   return optimizedCloudinaryUrl(publicIdOrUrl, width);
 }
 
-async function fetchFolder(folder: string, limit: number): Promise<CloudinaryAsset[]> {
-  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) return [];
-  const result = await configureCloudinary().search
-    .expression(`resource_type:image AND folder=${folder}`)
+async function fetchFolder(
+  folder: string,
+  limit: number,
+): Promise<CloudinaryAsset[]> {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  )
+    return [];
+  const result = (await configureCloudinary()
+    .search.expression(`resource_type:image AND folder=${folder}`)
     .sort_by("created_at", "desc")
     .max_results(Math.min(100, Math.max(1, limit)))
-    .execute() as { resources?: Array<{ public_id: string; secure_url: string; width: number; height: number; format: string; context?: { custom?: { alt?: string; caption?: string } } }> };
-  return (result.resources || []).map(asset => ({
+    .execute()) as {
+    resources?: Array<{
+      public_id: string;
+      secure_url: string;
+      width: number;
+      height: number;
+      format: string;
+      context?: { custom?: { alt?: string; caption?: string } };
+    }>;
+  };
+  return (result.resources || []).map((asset) => ({
     publicId: asset.public_id,
     url: cloudinaryImageUrl(asset.secure_url),
     width: asset.width,
@@ -48,9 +66,18 @@ async function fetchFolder(folder: string, limit: number): Promise<CloudinaryAss
   }));
 }
 
-export const getCloudinaryFolderAssets = unstable_cache(fetchFolder, ["cloudinary-folder-assets-v1"], { revalidate: 300, tags: ["cloudinary-assets"] });
+export const getCloudinaryFolderAssets = unstable_cache(
+  fetchFolder,
+  ["cloudinary-folder-assets-v1"],
+  { revalidate: 300, tags: ["cloudinary-assets"] },
+);
 
 export async function getCloudinaryAssetMap(folder: string) {
   const assets = await getCloudinaryFolderAssets(folder, 100);
-  return new Map(assets.map(asset => [asset.publicId.split("/").pop()?.toLowerCase() || asset.publicId, asset]));
+  return new Map(
+    assets.map((asset) => [
+      asset.publicId.split("/").pop()?.toLowerCase() || asset.publicId,
+      asset,
+    ]),
+  );
 }

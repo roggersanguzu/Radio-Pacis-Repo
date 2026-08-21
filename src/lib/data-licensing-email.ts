@@ -9,21 +9,38 @@ type ReceiptInput = {
   locale?: string;
 };
 
-export type EmailResult = { status: "sent" | "failed" | "not_configured"; id?: string; error?: string };
+export type EmailResult = {
+  status: "sent" | "failed" | "not_configured";
+  id?: string;
+  error?: string;
+};
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]!);
+  return value.replace(
+    /[&<>'"]/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[
+        character
+      ]!,
+  );
 }
 
-export async function sendDataLicensingReceipt(input: ReceiptInput): Promise<EmailResult> {
+export async function sendDataLicensingReceipt(
+  input: ReceiptInput,
+): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.DATA_LICENSING_EMAIL_FROM || process.env.EMAIL_FROM;
   if (!apiKey || !from) return { status: "not_configured" };
-  const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://radiopacis.org").replace(/\/$/, "");
+  const origin = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://radiopacis.org"
+  ).replace(/\/$/, "");
   const trackingUrl = `${origin}/${input.locale || "en"}/monetization/data-licensing?code=${encodeURIComponent(input.trackingCode)}`;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
       from,
       to: [input.to],
@@ -33,7 +50,14 @@ export async function sendDataLicensingReceipt(input: ReceiptInput): Promise<Ema
     }),
     signal: AbortSignal.timeout(10_000),
   });
-  const result = await response.json().catch(() => ({})) as { id?: string; message?: string };
-  if (!response.ok) return { status: "failed", error: result.message || `Email provider returned ${response.status}` };
+  const result = (await response.json().catch(() => ({}))) as {
+    id?: string;
+    message?: string;
+  };
+  if (!response.ok)
+    return {
+      status: "failed",
+      error: result.message || `Email provider returned ${response.status}`,
+    };
   return { status: "sent", id: result.id };
 }

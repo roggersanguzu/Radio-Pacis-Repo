@@ -2,7 +2,11 @@ import { connectDatabase, isDatabaseConfigured } from "./mongodb";
 import { Content } from "@/models/Content";
 import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
-import { stations as fallbackStations, type Station, withOfficialStationStream } from "@/data/site";
+import {
+  stations as fallbackStations,
+  type Station,
+  withOfficialStationStream,
+} from "@/data/site";
 import latestNewsData from "../../latest-news.json";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { localizeDocument } from "@/lib/translation";
@@ -11,19 +15,39 @@ import { cloudinaryFolders, getCloudinaryFolderAssets } from "@/lib/cloudinary";
 type StaticNewsItem = (typeof latestNewsData)[number];
 
 export type PublishedContent = {
-  _id: string; type: string; title: string; slug: string; excerpt: string; body: string;
-  image: string; category: string; status: string; publishedAt?: string; createdAt: string;
-  updatedAt: string; location?: string; closingDate?: string;
-  metadata: { audioUrl: string; series?: string; station?: string; time?: string; [key: string]: unknown };
+  _id: string;
+  type: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  body: string;
+  image: string;
+  category: string;
+  status: string;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  location?: string;
+  closingDate?: string;
+  metadata: {
+    audioUrl: string;
+    series?: string;
+    station?: string;
+    time?: string;
+    [key: string]: unknown;
+  };
   localizations?: Record<string, unknown>;
 };
 
 function enforceUniqueNewsImages(items: PublishedContent[]) {
   const used = new Set<string>();
-  return items.map(item => {
+  return items.map((item) => {
     const image = String(item.image || "").trim();
     if (!image) return { ...item, image: "" };
-    const identity = image.replace(/\/upload\/(?:[^/]+\/)?/i, "/upload/").replace(/[?#].*$/, "").toLowerCase();
+    const identity = image
+      .replace(/\/upload\/(?:[^/]+\/)?/i, "/upload/")
+      .replace(/[?#].*$/, "")
+      .toLowerCase();
     if (used.has(identity)) return { ...item, image: "" };
     used.add(identity);
     return item;
@@ -31,17 +55,34 @@ function enforceUniqueNewsImages(items: PublishedContent[]) {
 }
 
 async function attachFolderImages(items: PublishedContent[], type: string) {
-  const folder = type === "news" ? cloudinaryFolders.news : type === "staff" ? cloudinaryFolders.presenters : null;
-  if (!folder || !items.some(item => !item.image)) return items;
+  const folder =
+    type === "news"
+      ? cloudinaryFolders.news
+      : type === "staff"
+        ? cloudinaryFolders.presenters
+        : null;
+  if (!folder || !items.some((item) => !item.image)) return items;
   try {
     const assets = await getCloudinaryFolderAssets(folder, 100);
-    return items.map(item => {
+    return items.map((item) => {
       if (item.image) return item;
-      const keys = [item.slug, item.title].map(value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")).filter(Boolean);
-      const asset = assets.find(candidate => keys.some(key => candidate.publicId.toLowerCase().split("/").pop()?.includes(key)));
+      const keys = [item.slug, item.title]
+        .map((value) =>
+          String(value || "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-"),
+        )
+        .filter(Boolean);
+      const asset = assets.find((candidate) =>
+        keys.some((key) =>
+          candidate.publicId.toLowerCase().split("/").pop()?.includes(key),
+        ),
+      );
       return asset ? { ...item, image: asset.url } : item;
     });
-  } catch { return items; }
+  } catch {
+    return items;
+  }
 }
 
 function staticNews() {
@@ -123,12 +164,32 @@ export const defaultSettings = {
 };
 
 export async function getSiteSettings() {
-  const withCloudinaryBanners = async <T extends typeof defaultSettings>(settings: T): Promise<T> => {
+  const withCloudinaryBanners = async <T extends typeof defaultSettings>(
+    settings: T,
+  ): Promise<T> => {
     try {
-      const banners = await getCloudinaryFolderAssets(cloudinaryFolders.studioBanners, 4);
+      const banners = await getCloudinaryFolderAssets(
+        cloudinaryFolders.studioBanners,
+        4,
+      );
       if (!banners.length) return settings;
-      return { ...settings, heroSlides: banners.map((asset, index) => ({ id: asset.publicId, image: asset.url, label: settings.heroSlides[index]?.label || "Radio Pacis", headline: settings.heroSlides[index]?.headline || asset.alt || "Live from Northern Uganda", link: settings.heroSlides[index]?.link || "#listen-live", enabled: true })) } as T;
-    } catch { return settings; }
+      return {
+        ...settings,
+        heroSlides: banners.map((asset, index) => ({
+          id: asset.publicId,
+          image: asset.url,
+          label: settings.heroSlides[index]?.label || "Radio Pacis",
+          headline:
+            settings.heroSlides[index]?.headline ||
+            asset.alt ||
+            "Live from Northern Uganda",
+          link: settings.heroSlides[index]?.link || "#listen-live",
+          enabled: true,
+        })),
+      } as T;
+    } catch {
+      return settings;
+    }
   };
   if (!isDatabaseConfigured()) return withCloudinaryBanners(defaultSettings);
   try {
@@ -136,27 +197,41 @@ export async function getSiteSettings() {
     const stored = await SiteSettings.findOne({ key: "primary" }).lean();
     const storedSlides = (stored as { heroSlides?: HeroSlide[] } | null)
       ?.heroSlides;
-    return withCloudinaryBanners(JSON.parse(
-      JSON.stringify({
-        ...defaultSettings,
-        ...(stored || {}),
-        heroSlides:
-          Array.isArray(storedSlides) && storedSlides.length
-            ? storedSlides.slice(0, 4)
-            : defaultHeroSlides,
-      }),
-    ));
+    return withCloudinaryBanners(
+      JSON.parse(
+        JSON.stringify({
+          ...defaultSettings,
+          ...(stored || {}),
+          heroSlides:
+            Array.isArray(storedSlides) && storedSlides.length
+              ? storedSlides.slice(0, 4)
+              : defaultHeroSlides,
+        }),
+      ),
+    );
   } catch {
     return defaultSettings;
   }
 }
 
-export async function getPublishedContent(type: string, limit = 0, skip = 0, locale: Locale = defaultLocale): Promise<PublishedContent[]> {
-  const fallback = type === "news" ? staticNews().slice(skip, limit ? skip + limit : undefined) : [];
+export async function getPublishedContent(
+  type: string,
+  limit = 0,
+  skip = 0,
+  locale: Locale = defaultLocale,
+): Promise<PublishedContent[]> {
+  const fallback =
+    type === "news"
+      ? staticNews().slice(skip, limit ? skip + limit : undefined)
+      : [];
   if (!isDatabaseConfigured()) {
-    const items = fallback.map(item => localizeDocument(item, locale)) as unknown as PublishedContent[];
+    const items = fallback.map((item) =>
+      localizeDocument(item, locale),
+    ) as unknown as PublishedContent[];
     const withFolderImages = await attachFolderImages(items, type);
-    return type === "news" ? enforceUniqueNewsImages(withFolderImages) : withFolderImages;
+    return type === "news"
+      ? enforceUniqueNewsImages(withFolderImages)
+      : withFolderImages;
   }
   try {
     await connectDatabase();
@@ -168,9 +243,13 @@ export async function getPublishedContent(type: string, limit = 0, skip = 0, loc
       )
       .skip(skip);
     if (limit) query.limit(limit);
-    const items = (JSON.parse(JSON.stringify(await query.lean())) as PublishedContent[]).map(item => localizeDocument(item, locale));
+    const items = (
+      JSON.parse(JSON.stringify(await query.lean())) as PublishedContent[]
+    ).map((item) => localizeDocument(item, locale));
     const withFolderImages = await attachFolderImages(items, type);
-    return type === "news" ? enforceUniqueNewsImages(withFolderImages) : withFolderImages;
+    return type === "news"
+      ? enforceUniqueNewsImages(withFolderImages)
+      : withFolderImages;
   } catch {
     return fallback as unknown as PublishedContent[];
   }
@@ -186,8 +265,35 @@ export type NewsSearch = {
   page?: number;
   limit?: number;
 };
-export type NewsSearchResult = { items: PublishedContent[]; total: number; categories: string[] };
-export async function searchPublishedNews(options: NewsSearch): Promise<NewsSearchResult> {
+export type NewsSearchResult = {
+  items: PublishedContent[];
+  total: number;
+  categories: string[];
+};
+
+const primaryNewsroomCategoryPattern = /^(?:political|politics|governance|national|international|world|religious|religion|faith|church|sports?|environment|climate|health|medical)$/i;
+
+function newsroomCategoryPattern(category: string) {
+  switch (category.trim().toLowerCase()) {
+    case "political": return /^(?:political|politics|governance|national)$/i;
+    case "international": return /^(?:international|world)$/i;
+    case "religious": return /^(?:religious|religion|faith|church)$/i;
+    case "sports": return /^sports?$/i;
+    case "environment": return /^(?:environment|climate)$/i;
+    case "health": return /^(?:health|medical)$/i;
+    case "others": return null;
+    default: return new RegExp(`^${category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+  }
+}
+
+function matchesNewsroomCategory(actual: string, selected: string) {
+  const pattern = newsroomCategoryPattern(selected);
+  return pattern ? pattern.test(actual) : !primaryNewsroomCategoryPattern.test(actual);
+}
+
+export async function searchPublishedNews(
+  options: NewsSearch,
+): Promise<NewsSearchResult> {
   const page = Math.max(1, options.page || 1);
   const limit = Math.min(50, Math.max(6, options.limit || 18));
   const fallbackSearch = () => {
@@ -196,19 +302,46 @@ export async function searchPublishedNews(options: NewsSearch): Promise<NewsSear
     if (query)
       items = items.filter((item) =>
         [item.title, item.excerpt, item.body, item.category].some((value) =>
-          String(value || "").toLowerCase().includes(query),
+          String(value || "")
+            .toLowerCase()
+            .includes(query),
         ),
       );
     if (options.category)
-      items = items.filter((item) => item.category === options.category);
+      items = items.filter((item) => matchesNewsroomCategory(String(item.category || ""), options.category!));
     if (options.from)
-      items = items.filter((item) => new Date(item.publishedAt) >= new Date(`${options.from}T00:00:00+03:00`));
+      items = items.filter(
+        (item) =>
+          new Date(item.publishedAt) >=
+          new Date(`${options.from}T00:00:00+03:00`),
+      );
     if (options.to)
-      items = items.filter((item) => new Date(item.publishedAt) <= new Date(`${options.to}T23:59:59+03:00`));
-    items.sort((a, b) => (new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()) * (options.sort === "oldest" ? -1 : 1));
-    const categories = [...new Set(staticNews().map((item) => item.category).filter(Boolean))].sort();
+      items = items.filter(
+        (item) =>
+          new Date(item.publishedAt) <=
+          new Date(`${options.to}T23:59:59+03:00`),
+      );
+    items.sort(
+      (a, b) =>
+        (new Date(b.publishedAt).getTime() -
+          new Date(a.publishedAt).getTime()) *
+        (options.sort === "oldest" ? -1 : 1),
+    );
+    const categories = [
+      ...new Set(
+        staticNews()
+          .map((item) => item.category)
+          .filter(Boolean),
+      ),
+    ].sort();
     return {
-      items: enforceUniqueNewsImages(items.slice((page - 1) * limit, page * limit).map(item => localizeDocument(item, options.locale || defaultLocale)) as unknown as PublishedContent[]),
+      items: enforceUniqueNewsImages(
+        items
+          .slice((page - 1) * limit, page * limit)
+          .map((item) =>
+            localizeDocument(item, options.locale || defaultLocale),
+          ) as unknown as PublishedContent[],
+      ),
       total: items.length,
       categories,
     };
@@ -227,7 +360,10 @@ export async function searchPublishedNews(options: NewsSearch): Promise<NewsSear
       filter.$or = ["title", "excerpt", "body", "category", "location"].map(
         (field) => ({ [field]: { $regex: escaped, $options: "i" } }),
       );
-    if (options.category) filter.category = options.category;
+    if (options.category) {
+      const categoryPattern = newsroomCategoryPattern(options.category);
+      filter.category = categoryPattern || { $not: primaryNewsroomCategoryPattern };
+    }
     if (options.from || options.to) {
       const publishedAt: Record<string, Date> = {};
       if (options.from)
@@ -251,7 +387,11 @@ export async function searchPublishedNews(options: NewsSearch): Promise<NewsSear
       }),
     ]);
     return {
-      items: enforceUniqueNewsImages((JSON.parse(JSON.stringify(items)) as PublishedContent[]).map(item => localizeDocument(item, options.locale || defaultLocale))),
+      items: enforceUniqueNewsImages(
+        (JSON.parse(JSON.stringify(items)) as PublishedContent[]).map((item) =>
+          localizeDocument(item, options.locale || defaultLocale),
+        ),
+      ),
       total,
       categories: categories.filter(Boolean).sort() as string[],
     };
@@ -270,9 +410,13 @@ export async function countPublishedContent(type: string) {
   }
 }
 
-export async function getPublishedContentBySlug(slug: string, locale: Locale = defaultLocale) {
+export async function getPublishedContentBySlug(
+  slug: string,
+  locale: Locale = defaultLocale,
+) {
   const fallback = staticNews().find((item) => item.slug === slug) || null;
-  if (!isDatabaseConfigured()) return fallback ? localizeDocument(fallback, locale) : null;
+  if (!isDatabaseConfigured())
+    return fallback ? localizeDocument(fallback, locale) : null;
   try {
     await connectDatabase();
     const stored = JSON.parse(
@@ -280,7 +424,11 @@ export async function getPublishedContentBySlug(slug: string, locale: Locale = d
         await Content.findOne({ slug, status: "published" }).lean(),
       ),
     );
-    return stored ? localizeDocument(stored, locale) : fallback ? localizeDocument(fallback, locale) : null;
+    return stored
+      ? localizeDocument(stored, locale)
+      : fallback
+        ? localizeDocument(fallback, locale)
+        : null;
   } catch {
     return fallback;
   }
@@ -297,7 +445,14 @@ export type SitemapContentEntry = {
 export async function getPublishedSitemapEntries(
   type: string,
 ): Promise<SitemapContentEntry[]> {
-  const fallback = type === "news" ? staticNews().map(({ slug, publishedAt, updatedAt }) => ({ slug, publishedAt, updatedAt })) : [];
+  const fallback =
+    type === "news"
+      ? staticNews().map(({ slug, publishedAt, updatedAt }) => ({
+          slug,
+          publishedAt,
+          updatedAt,
+        }))
+      : [];
   if (!isDatabaseConfigured()) return fallback;
   try {
     await connectDatabase();
@@ -322,13 +477,22 @@ export async function getLiveStations(): Promise<Station[]> {
   const withCloudinaryLogos = async (stations: Station[]) => {
     const correctlyMappedStations = stations.map(withOfficialStationStream);
     try {
-      const assets = await getCloudinaryFolderAssets(cloudinaryFolders.stationLogos, 20);
-      return correctlyMappedStations.map(station => {
-        const location = station.location.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        const asset = assets.find(candidate => candidate.publicId.toLowerCase().split("/").pop()?.includes(location));
+      const assets = await getCloudinaryFolderAssets(
+        cloudinaryFolders.stationLogos,
+        20,
+      );
+      return correctlyMappedStations.map((station) => {
+        const location = station.location
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+        const asset = assets.find((candidate) =>
+          candidate.publicId.toLowerCase().split("/").pop()?.includes(location),
+        );
         return asset ? { ...station, artwork: asset.url } : station;
       });
-    } catch { return correctlyMappedStations; }
+    } catch {
+      return correctlyMappedStations;
+    }
   };
   if (!isDatabaseConfigured()) return withCloudinaryLogos(fallbackStations);
   try {

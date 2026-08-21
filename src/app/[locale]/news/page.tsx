@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
 import { CloudinaryImage } from "@/components/cloudinary-image";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
+import { NewsSubnav } from "@/components/news-subnav";
 
 type Params = {
   page?: string;
@@ -39,13 +40,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   });
 }
 
-function pageHref(params: Params, page: number) {
+function pageHref(params: Params, page: number, locale: string) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value && key !== "page") query.set(key, value);
   });
   query.set("page", String(page));
-  return `/news?${query}`;
+  return `/${locale}/news?${query}`;
 }
 
 export default async function NewsPage({ searchParams, params: routeParams }: { searchParams: Promise<Params>; params: Promise<{ locale: string }> }) {
@@ -82,9 +83,10 @@ export default async function NewsPage({ searchParams, params: routeParams }: { 
       title="Find the story that matters."
       description="The latest reporting appears first. Search by words, topic or publication date to explore our newsroom archive."
     />
+    <NewsSubnav locale={locale} activeCategory={params.category || ""} />
     <section className="content-section alt">
       <div className="container">
-        <form className="news-search" action="/news" method="get">
+        <form className="news-search" action={`/${locale}/news`} method="get">
           <div className="news-search-main">
             <label htmlFor="news-q">Search the newsroom</label>
             <div>
@@ -101,12 +103,12 @@ export default async function NewsPage({ searchParams, params: routeParams }: { 
               <label>Order<select name="sort" defaultValue={params.sort || "newest"}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
             </div>
           </details>
-          {searching && <div className="news-search-summary"><span>{result.total.toLocaleString()} {result.total === 1 ? "story" : "stories"} found</span><Link href="/news">Clear search</Link></div>}
+          {searching && <div className="news-search-summary"><span>{result.total.toLocaleString()} {result.total === 1 ? "story" : "stories"} found</span><Link href={`/${locale}/news`}>Clear search</Link></div>}
         </form>
 
         {items.length
           ? <div className="article-grid">{items.map((item, index) => {
-              const href = item.slug ? `/news/${item.slug}` : "/news";
+              const href = item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`;
               return <Link className={`article-card archive-news-card ${item.image ? "has-image" : "text-only"}`} href={href} key={item._id || `${item.title}-${index}`} aria-label={`Read ${item.title}`}>
                 {item.image && <div className="article-visual archive-visual news-photo">
                   <CloudinaryImage src={item.image} alt={item.title} fill sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" transformationWidth={1200} />
@@ -122,12 +124,12 @@ export default async function NewsPage({ searchParams, params: routeParams }: { 
                 </div>
               </Link>;
             })}</div>
-          : <div className="news-empty"><span>0 results</span><h2>No stories match those filters.</h2><p>Try fewer words, a wider date range or browse the complete newsroom.</p><Link className="button button-primary" href="/news">View latest news</Link></div>}
+          : <div className="news-empty"><span>0 results</span><h2>No stories match those filters.</h2><p>Try fewer words, a wider date range or browse the complete newsroom.</p><Link className="button button-primary" href={`/${locale}/news`}>View latest news</Link></div>}
 
         {pages > 1 && <nav className="public-pagination" aria-label="News pages">
-          <Link className={page <= 1 ? "disabled" : ""} href={pageHref(params, Math.max(1, page - 1))}>← Newer</Link>
+          <Link className={page <= 1 ? "disabled" : ""} href={pageHref(params, Math.max(1, page - 1), locale)}>← Newer</Link>
           <span>Page {page} of {pages}</span>
-          <Link className={page >= pages ? "disabled" : ""} href={pageHref(params, Math.min(pages, page + 1))}>Older →</Link>
+          <Link className={page >= pages ? "disabled" : ""} href={pageHref(params, Math.min(pages, page + 1), locale)}>Older →</Link>
         </nav>}
       </div>
     </section>

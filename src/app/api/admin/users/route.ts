@@ -6,7 +6,7 @@ import { adminRoles, normalizeAdminRole } from "@/lib/rbac";
 import { User } from "@/models/User";
 
 export async function GET() {
-  const auth = await requireApiSession(true);
+  const auth = await requireApiSession("users.manage");
   if (auth.response) return auth.response;
   try {
     await connectDatabase();
@@ -23,7 +23,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiSession(true);
+  const auth = await requireApiSession("users.manage");
   if (auth.response) return auth.response;
   try {
     const { name, email, password, role } = await request.json();

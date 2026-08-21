@@ -22,6 +22,9 @@ import { PlatformIcon } from "@/components/platform-icon";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
 import { ReactionBar } from "@/components/reactions/reaction-bar";
 import { AdvertTrackingCard } from "@/components/advert-tracking-card";
+import { HomePodcastShelf } from "@/components/home-podcast-shelf";
+import type { PodcastEpisode } from "@/components/podcast-library";
+import { podcastArtwork, podcastPlainText, radioPacisArchiveEpisodes } from "@/lib/podcasts";
 
 export const metadata: Metadata = pageMetadata({
   title: "Radio Pacis Uganda | Listen Live and Read Northern Uganda News",
@@ -66,13 +69,30 @@ function platformGroup(number: string) {
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const requestedLocale = (await params).locale;
   const locale = isLocale(requestedLocale) ? requestedLocale : "en";
-  const [settings, stations, dynamicNews, dynamicProgrammes] =
+  const [settings, stations, dynamicNews, dynamicProgrammes, dynamicPodcasts] =
     await Promise.all([
       getSiteSettings(),
       getLiveStations(),
       getPublishedContent("news", 6, 0, locale),
       getPublishedContent("programme", 60, 0, locale),
+      getPublishedContent("podcast", 8, 0, locale),
     ]);
+  const homePodcasts: PodcastEpisode[] = [
+    ...dynamicPodcasts
+      .filter((item: { metadata?: { audioUrl?: string } }) => item.metadata?.audioUrl)
+      .map((item: { _id: string; title: string; slug: string; excerpt?: string; image?: string; category?: string; publishedAt?: string; createdAt: string; metadata: { audioUrl: string; series?: string } }) => ({
+        id: item._id,
+        title: podcastPlainText(item.title, 100),
+        slug: item.slug,
+        excerpt: podcastPlainText(item.excerpt || "Listen to this Radio Pacis episode on demand."),
+        image: podcastArtwork(item.image),
+        category: item.category || "Community",
+        date: new Date(item.publishedAt || item.createdAt).toISOString(),
+        audioUrl: item.metadata.audioUrl,
+        series: item.metadata.series || "Radio Pacis Podcasts",
+      })),
+    ...radioPacisArchiveEpisodes.map(item => ({ id: item.id, title: item.title, slug: item.slug, excerpt: item.description, image: item.image, category: item.category, date: item.publishedAt, audioUrl: item.audioUrl, series: item.series })),
+  ];
   const databaseNews: HomeNewsCard[] = dynamicNews
     .slice(0, 6)
     .map(
@@ -455,6 +475,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+
+      <HomePodcastShelf episodes={homePodcasts} locale={locale} />
 
       <section className="section digital-section">
         <div className="digital-glow" />

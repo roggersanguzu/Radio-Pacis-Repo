@@ -1,4 +1,4 @@
-export const officialLogo = "/brand/radio-pacis-3d.webp";
+export const officialLogo = "/brand/radio-pacis-master-v2.png";
 
 export const originalLogo = "/brand/radio-pacis-original.jpg";
 

@@ -11,12 +11,21 @@ type MongooseCache = {
   failureUntil?: number;
   lastFailure?: Error;
 };
-const globalWithMongoose = global as typeof globalThis & { mongooseCache?: MongooseCache };
-const cache = globalWithMongoose.mongooseCache || { connection: null, promise: null };
+const globalWithMongoose = global as typeof globalThis & {
+  mongooseCache?: MongooseCache;
+};
+const cache = globalWithMongoose.mongooseCache || {
+  connection: null,
+  promise: null,
+};
 globalWithMongoose.mongooseCache = cache;
 
 export function isDatabaseConfigured() {
-  return Boolean(MONGODB_URI && !MONGODB_URI.includes("<") && !MONGODB_URI.includes("USERNAME"));
+  return Boolean(
+    MONGODB_URI &&
+    !MONGODB_URI.includes("<") &&
+    !MONGODB_URI.includes("USERNAME"),
+  );
 }
 
 function directConnectionUri(hosts: string, replicaSet: string) {
@@ -64,7 +73,9 @@ async function dnsOverHttps(name: string, type: "SRV" | "TXT") {
       if (!response.ok) throw new Error(`DNS HTTPS ${response.status}`);
       const result = (await response.json()) as DnsJson;
       if (result.Status !== 0 || !result.Answer?.length)
-        throw new Error(`DNS HTTPS returned status ${result.Status ?? "unknown"}`);
+        throw new Error(
+          `DNS HTTPS returned status ${result.Status ?? "unknown"}`,
+        );
       return result.Answer;
     } catch (error) {
       lastError = error;
@@ -86,7 +97,11 @@ async function resolveSrvFallback() {
       const parts = record.data!.trim().split(/\s+/);
       const port = parts[2];
       const host = parts[3]?.replace(/\.$/, "").toLowerCase();
-      if (!host || !port || !host.endsWith(`.${parsed.hostname.split(".").slice(1).join(".")}`))
+      if (
+        !host ||
+        !port ||
+        !host.endsWith(`.${parsed.hostname.split(".").slice(1).join(".")}`)
+      )
         throw new Error("Encrypted DNS returned an invalid MongoDB host.");
       return `${host}:${port}`;
     });
@@ -96,7 +111,9 @@ async function resolveSrvFallback() {
     .join("");
   const replicaSet = new URLSearchParams(txt).get("replicaSet");
   if (!hosts.length || !replicaSet)
-    throw new Error("Encrypted DNS did not return a complete MongoDB seed list.");
+    throw new Error(
+      "Encrypted DNS did not return a complete MongoDB seed list.",
+    );
   return directConnectionUri(hosts.join(","), replicaSet);
 }
 
@@ -138,7 +155,10 @@ async function establishConnection() {
 }
 
 export async function connectDatabase() {
-  if (!isDatabaseConfigured()) throw new Error("MongoDB is not configured. Add a valid MONGODB_URI to .env.");
+  if (!isDatabaseConfigured())
+    throw new Error(
+      "MongoDB is not configured. Add a valid MONGODB_URI to .env.",
+    );
   if (cache.connection) return cache.connection;
   if (cache.failureUntil && cache.failureUntil > Date.now())
     throw cache.lastFailure || new Error("MongoDB is temporarily unavailable.");

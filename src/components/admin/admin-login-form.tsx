@@ -21,7 +21,11 @@ export function AdminLoginForm() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), password: form.get("password"), remember: form.get("remember") === "on" })
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+          remember: form.get("remember") === "on",
+        }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -32,7 +36,9 @@ export function AdminLoginForm() {
       // Keep one stable pending state until the authenticated page replaces this form.
       router.replace("/admin/overview");
     } catch {
-      setError("The admin service is temporarily unavailable. Please try again.");
+      setError(
+        "The admin service is temporarily unavailable. Please try again.",
+      );
       setLoading(false);
     }
   }
@@ -41,7 +47,13 @@ export function AdminLoginForm() {
     <div className="admin-login-card">
       <header className="admin-login-brand">
         <span>
-          <Image src="/brand/radio-pacis-app-icon-192.png" alt="Radio Pacis" width={80} height={80} priority />
+          <Image
+            src="/brand/radio-pacis-app-icon-192.png"
+            alt="Radio Pacis"
+            width={80}
+            height={80}
+            priority
+          />
         </span>
         <strong>Radio Pacis</strong>
         <small>Peace of Christ for all</small>
@@ -55,22 +67,45 @@ export function AdminLoginForm() {
       <form onSubmit={login} aria-busy={loading}>
         <label>
           <span>Email address</span>
-          <input name="email" type="email" autoComplete="email" required placeholder="admin@radiopacis.org" />
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="admin@radiopacis.org"
+          />
         </label>
         <label>
           <span>Password</span>
           <div className="admin-password-field">
-            <input name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required placeholder="••••••••" />
-            <button className="admin-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              placeholder="••••••••"
+            />
+            <button
+              className="admin-password-toggle"
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
               {showPassword ? <EyeOffIcon /> : <EyeIcon />}
             </button>
           </div>
         </label>
-        <label className="admin-remember"><input name="remember" type="checkbox"/><span>Remember me on this device</span></label>
+        <label className="admin-remember">
+          <input name="remember" type="checkbox" />
+          <span>Remember me on this device</span>
+        </label>
         <button className="admin-submit" type="submit" disabled={loading}>
           {loading ? "Signing in…" : "Sign In"}
         </button>
-        <p className="admin-error" aria-live="polite">{error}</p>
+        <p className="admin-error" aria-live="polite">
+          {error}
+        </p>
       </form>
 
       <Link href="/">← Back to website</Link>
