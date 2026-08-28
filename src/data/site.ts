@@ -28,11 +28,28 @@ export const officialStationStreams: Readonly<Record<string, string>> = {
   "104.8 FM": "https://radiopacisuganda4-radiopacisugand2.radioca.st/stream",
 };
 
+const stationFrequencyByLocation: Readonly<Record<string, string>> = {
+  arua: "90.9 FM",
+  nebbi: "94.5 FM",
+  gulu: "101.4 FM",
+  moyo: "104.8 FM",
+};
+
+export const officialFrequencies = Object.freeze(Object.keys(officialStationStreams));
+
+export function canonicalStationFrequency(location: unknown, frequency: unknown) {
+  const locationKey = String(location || "").trim().toLowerCase();
+  const requested = String(frequency || "").trim().toUpperCase();
+  return stationFrequencyByLocation[locationKey] || (requested in officialStationStreams ? requested : "");
+}
+
 export function withOfficialStationStream(station: Station): Station {
-  const stream = officialStationStreams[station.frequency];
+  const frequency = canonicalStationFrequency(station.location, station.frequency);
+  const stream = officialStationStreams[frequency];
   if (!stream) return station;
   return {
     ...station,
+    frequency,
     stream,
     streams: [{ src: stream, type: "audio/mpeg" }],
   };

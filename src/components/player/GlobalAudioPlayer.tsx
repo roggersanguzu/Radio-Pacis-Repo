@@ -41,14 +41,12 @@ export function GlobalAudioPlayer({
   const audioRef = useRef<HTMLAudioElement>(null);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryCount = useRef(0);
+  const stationChangeShouldPlay = useRef(false);
+  const handledFrequency = useRef(availableStations[0]?.frequency ?? "90.9 FM");
   const station =
     availableStations.find((item) => item.frequency === frequency) ??
     availableStations[0] ??
     fallbackStations[0];
-
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent("radio-pacis-station-changed", { detail: { frequency: station.frequency } }));
-  }, [station.frequency]);
 
   const persist = useCallback(
     (wasPlaying: boolean) => {
@@ -93,6 +91,17 @@ export function GlobalAudioPlayer({
       setStatus("idle");
     }
   }, [persist]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("radio-pacis-station-changed", { detail: { frequency: station.frequency } }));
+    if (handledFrequency.current === station.frequency) return;
+    handledFrequency.current = station.frequency;
+    audioRef.current?.load();
+    if (stationChangeShouldPlay.current) {
+      stationChangeShouldPlay.current = false;
+      void play();
+    }
+  }, [play, station.frequency]);
 
   function reconnect() {
     if (!playing || retryCount.current >= MAX_RETRIES) {
@@ -153,9 +162,9 @@ export function GlobalAudioPlayer({
         ?.frequency;
       if (!next || !availableStations.some((item) => item.frequency === next))
         return;
+      stationChangeShouldPlay.current = true;
       setFrequency(next);
       setResumePending(false);
-      queueMicrotask(() => void play());
     }
     window.addEventListener("radio-pacis-select-station", select);
     return () =>
@@ -186,14 +195,10 @@ export function GlobalAudioPlayer({
   }, [play, playing, station, stop]);
 
   function choose(nextFrequency: string) {
-    const shouldResume = playing;
+    if (nextFrequency === station.frequency) return;
+    stationChangeShouldPlay.current = playing;
     setFrequency(nextFrequency);
     retryCount.current = 0;
-    if (shouldResume)
-      queueMicrotask(() => {
-        audioRef.current?.load();
-        void play();
-      });
   }
 
   const sources = station.streams?.length

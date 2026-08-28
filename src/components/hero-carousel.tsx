@@ -5,11 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/content";
 
 const EDITORIAL_DURATION = 6500;
-const ADVERT_DURATION = 10500;
+const ADVERT_DURATION = 11500;
 
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const loaded = useRef(new Set<number>());
   const activeIndex = slides.length ? active % slides.length : 0;
@@ -18,15 +17,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const duration = advert ? ADVERT_DURATION : EDITORIAL_DURATION;
 
   useEffect(() => {
-    if (
-      paused ||
-      slides.length < 2 ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (slides.length < 2) return;
     let readinessTimer: number | undefined;
     const timer = window.setTimeout(() => {
-      if (document.documentElement.dataset.a11yMotion === "true") return;
       const next = (activeIndex + 1) % slides.length;
       if (loaded.current.has(next)) setActive(next);
       else
@@ -40,7 +33,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       window.clearTimeout(timer);
       if (readinessTimer) window.clearInterval(readinessTimer);
     };
-  }, [activeIndex, duration, paused, slides.length]);
+  }, [activeIndex, duration, slides.length]);
 
   useEffect(() => {
     const slide = slides[activeIndex];
@@ -78,10 +71,6 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       style={
         { "--hero-slide-duration": `${duration}ms` } as React.CSSProperties
       }
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
     >
       <div className="hero-carousel-scenes" aria-hidden="true">
         {slides.map((slide, index) => (

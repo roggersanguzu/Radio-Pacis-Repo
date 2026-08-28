@@ -145,6 +145,33 @@ export const defaultHeroSlides: HeroSlide[] = [
     link: "/about",
     enabled: true,
   },
+  {
+    id: "captivation-zone",
+    kind: "editorial",
+    image: "/media/programmes/captivation-zone.jpg",
+    label: "Live from 101.4 FM Gulu",
+    headline: "Presenters connecting the Acholi sub-region",
+    link: "/programmes",
+    enabled: true,
+  },
+  {
+    id: "sunset-flavor",
+    kind: "editorial",
+    image: "/media/programmes/sunset-flavor.jpg",
+    label: "On air across West Nile",
+    headline: "Radio made by the voices our listeners know",
+    link: "/programmes",
+    enabled: true,
+  },
+  {
+    id: "pacis-drive",
+    kind: "editorial",
+    image: "/media/programmes/pacis-drive.jpg",
+    label: "Inside Radio Pacis",
+    headline: "Music, conversation and community every day",
+    link: "/programmes",
+    enabled: true,
+  },
 ];
 
 export const defaultSettings = {
@@ -174,7 +201,7 @@ export async function getSiteSettings() {
     try {
       const banners = await getCloudinaryFolderAssets(
         cloudinaryFolders.studioBanners,
-        4,
+        10,
       );
       if (!banners.length) return settings;
       return {
