@@ -2,8 +2,7 @@ export const officialLogo = "/brand/radio-pacis-favicon.png";
 
 export const originalLogo = "/brand/radio-pacis-original.jpg";
 
-export const stationCover =
-  "/media/home/station-cover.jpg";
+export const stationCover = "/media/home/station-cover.jpg";
 
 export type Station = {
   frequency: string;
@@ -14,7 +13,10 @@ export type Station = {
   stream: string;
   presenter?: string;
   artwork?: string;
-  streams?: { src: string; type: "audio/aac" | "audio/mpeg" | "application/vnd.apple.mpegurl" }[];
+  streams?: {
+    src: string;
+    type: "audio/aac" | "audio/mpeg" | "application/vnd.apple.mpegurl";
+  }[];
 };
 
 /**
@@ -35,16 +37,31 @@ const stationFrequencyByLocation: Readonly<Record<string, string>> = {
   moyo: "104.8 FM",
 };
 
-export const officialFrequencies = Object.freeze(Object.keys(officialStationStreams));
+export const officialFrequencies = Object.freeze(
+  Object.keys(officialStationStreams),
+);
 
-export function canonicalStationFrequency(location: unknown, frequency: unknown) {
-  const locationKey = String(location || "").trim().toLowerCase();
-  const requested = String(frequency || "").trim().toUpperCase();
-  return stationFrequencyByLocation[locationKey] || (requested in officialStationStreams ? requested : "");
+export function canonicalStationFrequency(
+  location: unknown,
+  frequency: unknown,
+) {
+  const locationKey = String(location || "")
+    .trim()
+    .toLowerCase();
+  const requested = String(frequency || "")
+    .trim()
+    .toUpperCase();
+  return (
+    stationFrequencyByLocation[locationKey] ||
+    (requested in officialStationStreams ? requested : "")
+  );
 }
 
 export function withOfficialStationStream(station: Station): Station {
-  const frequency = canonicalStationFrequency(station.location, station.frequency);
+  const frequency = canonicalStationFrequency(
+    station.location,
+    station.frequency,
+  );
   const stream = officialStationStreams[frequency];
   if (!stream) return station;
   return {
@@ -64,9 +81,7 @@ export const stations: Station[] = [
     accent: "#e03a4e",
     stream: officialStationStreams["90.9 FM"],
     presenter: "Radio Pacis Arua",
-    streams: [
-      { src: officialStationStreams["90.9 FM"], type: "audio/mpeg" },
-    ],
+    streams: [{ src: officialStationStreams["90.9 FM"], type: "audio/mpeg" }],
   },
   {
     frequency: "94.5 FM",
@@ -84,9 +99,7 @@ export const stations: Station[] = [
     accent: "#45a477",
     stream: officialStationStreams["101.4 FM"],
     presenter: "Radio Pacis Gulu",
-    streams: [
-      { src: officialStationStreams["101.4 FM"], type: "audio/mpeg" },
-    ],
+    streams: [{ src: officialStationStreams["101.4 FM"], type: "audio/mpeg" }],
   },
   {
     frequency: "104.8 FM",
@@ -96,9 +109,7 @@ export const stations: Station[] = [
     accent: "#5087d8",
     stream: officialStationStreams["104.8 FM"],
     presenter: "Radio Pacis Moyo",
-    streams: [
-      { src: officialStationStreams["104.8 FM"], type: "audio/mpeg" },
-    ],
+    streams: [{ src: officialStationStreams["104.8 FM"], type: "audio/mpeg" }],
   },
 ];
 
@@ -158,11 +169,11 @@ export const navigation: NavItem[] = [
     ],
   },
   {
-    label: "Programmes",
+    label: "Programs",
     href: "/programmes",
     children: [
       {
-        label: "All Programmes",
+        label: "Shows",
         href: "/programmes",
         description: "Discover every show",
       },
@@ -177,7 +188,7 @@ export const navigation: NavItem[] = [
         description: "Listen again, on demand",
       },
       {
-        label: "Newsroom",
+        label: "News",
         href: "/news",
         description: "Stories from our region",
       },
@@ -312,7 +323,8 @@ export const newsItems = [
   },
   {
     category: "Legal & Justice",
-    title: "Uganda Law Society launches free legal support for Opit bus crash victims",
+    title:
+      "Uganda Law Society launches free legal support for Opit bus crash victims",
     excerpt:
       "The Uganda Law Society (ULS) announced free legal aid representation for victims and affected families of the Opit bus tragedy during a briefing at Gulu Legal Aid Clinic.",
     date: "24 July 2026",
@@ -328,7 +340,8 @@ export const newsItems = [
   },
   {
     category: "Sports",
-    title: "Kitgum Taekwondo Club crowned champions at 2026 Northern Uganda Championship",
+    title:
+      "Kitgum Taekwondo Club crowned champions at 2026 Northern Uganda Championship",
     excerpt:
       "Athletes from Kitgum Taekwondo Club emerged overall champions at the 2026 ITF Northern Uganda Championship held in Gulu City.",
     date: "24 July 2026",
@@ -336,7 +349,8 @@ export const newsItems = [
   },
   {
     category: "Acholi",
-    title: "Feature: Acholi hunger crisis deepens as local leaders call for support",
+    title:
+      "Feature: Acholi hunger crisis deepens as local leaders call for support",
     excerpt:
       "Local district leadership across Pader and Gulu address pressing food security challenges affecting rural communities in Acholi sub-region.",
     date: "24 July 2026",
@@ -344,7 +358,8 @@ export const newsItems = [
   },
   {
     category: "Governance",
-    title: "Engineers condemn 'theatre' in anti-corruption arrests, demand due process",
+    title:
+      "Engineers condemn 'theatre' in anti-corruption arrests, demand due process",
     excerpt:
       "The Uganda Institution of Professional Engineers (UIPE) calls for adherence to constitutional due process during anti-corruption investigations.",
     date: "24 July 2026",
@@ -352,7 +367,8 @@ export const newsItems = [
   },
   {
     category: "Economy",
-    title: "Musasizi tasks URBRA on regulation of Public Service Pension Scheme",
+    title:
+      "Musasizi tasks URBRA on regulation of Public Service Pension Scheme",
     excerpt:
       "Finance Minister Henry Musasizi tasks the Uganda Retirement Benefits Regulatory Authority on regulating the public service pension system.",
     date: "24 July 2026",
