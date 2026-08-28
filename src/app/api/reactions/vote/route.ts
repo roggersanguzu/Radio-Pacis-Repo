@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { connectDatabase } from "@/lib/mongodb";
 import { ListenerReaction, reactionKinds } from "@/models/ListenerReaction";
+import { normalizeReactionStation } from "@/lib/reaction-station";
 
 const cooldownMs = 60_000;
 
 export async function POST(request: Request) {
   try {
     const body = await request.json() as { station?: string; showId?: string; reaction?: string; deviceToken?: string };
-    const station = String(body.station || "").slice(0, 40);
+    const station = normalizeReactionStation(body.station);
     const showId = String(body.showId || "").slice(0, 80);
     const token = String(body.deviceToken || "");
     if (!station || !showId || token.length < 16 || token.length > 200 || !reactionKinds.includes(String(body.reaction) as typeof reactionKinds[number])) return NextResponse.json({ error: "Invalid reaction vote." }, { status: 400 });

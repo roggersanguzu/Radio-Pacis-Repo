@@ -67,8 +67,8 @@ const SiteSettingsSchema = new Schema(
       type: [HeroSlideSchema],
       default: [],
       validate: {
-        validator: (slides: unknown[]) => slides.length <= 8,
-        message: "The hero carousel supports a maximum of eight slides.",
+        validator: (slides: unknown[]) => slides.length <= 10,
+        message: "The hero carousel supports a maximum of ten slides.",
       },
     },
     socialLinks: { type: Schema.Types.Mixed, default: {} },

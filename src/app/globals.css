@@ -9299,6 +9299,8 @@ html[data-theme="dark"] .home-podcast-card > div:last-child > button {
   border-radius: 12px;
   background: white;
 }
+.studio-brand-row { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+.studio-brand-row .studio-brand-mark, .studio-brand-row .studio-back-button { margin-bottom:18px; }
 .studio-back-button {
   width: max-content;
   min-height: 44px;
@@ -9398,6 +9400,7 @@ html[data-theme="dark"] .home-podcast-card > div:last-child > button {
   border-radius: 12px;
 }
 @media (max-width: 580px) {
+  .studio-brand-row { align-items:flex-start; flex-direction:column; }
   .studio-brand-mark {
     width: 145px;
   }
@@ -13782,6 +13785,14 @@ html[dir="rtl"] .player-bar {
 }
 
 /* Real-time reaction bar and presenter meter */
+.programme-presenter { display:flex; align-items:center; gap:14px; min-width:0; }
+.programme-presenter > img, .programme-presenter > span { width:72px; height:72px; flex:0 0 72px; border-radius:50%; object-fit:cover; }
+.programme-presenter > span { display:grid; place-items:center; background:color-mix(in srgb,var(--red) 12%,var(--paper)); color:var(--red); font-weight:850; }
+.programme-presenter small, .programme-presenter b { display:block; }
+.programme-presenter small { margin-bottom:3px; color:var(--ink-soft); }
+.programme-presenter b { color:var(--red); font-size:.55rem; text-transform:uppercase; }
+.schedule-presenter-upload { font-size:.6rem; }
+.schedule-presenter-upload input { max-width:190px; }
 .reaction-bar {
   display: flex;
   align-items: center;

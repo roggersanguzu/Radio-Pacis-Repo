@@ -11,6 +11,8 @@ export type ScheduleItem = {
   frequency: string;
   title: string;
   category: string;
+  presenter?: string;
+  presenterImage?: string;
   start: string;
   end: string;
   startMinutes: number;

@@ -21,6 +21,7 @@ const ScheduleEntrySchema = new Schema(
     title: { type: String, required: true, trim: true },
     category: { type: String, default: "Programme" },
     presenter: { type: String, default: "" },
+    presenterImage: { type: String, default: "", maxlength: 1000 },
     streamUrl: { type: String, default: "" },
     start: { type: String, required: true },
     end: { type: String, required: true },

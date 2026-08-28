@@ -4,6 +4,7 @@ import { requireApiSession } from "@/lib/api-auth";
 import { connectDatabase } from "@/lib/mongodb";
 import { adminRoles, normalizeAdminRole } from "@/lib/rbac";
 import { User } from "@/models/User";
+import { recordAudit } from "@/lib/audit";
 
 export async function GET() {
   const auth = await requireApiSession("users.manage");
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
     if (!name || !email || !password || password.length < 10 || !adminRoles.includes(role)) return NextResponse.json({ error: "Name, email, a 10+ character password, and a valid role are required." }, { status: 400 });
     await connectDatabase();
     const user = await User.create({ name, email, passwordHash: await hash(password, 12), role });
+    await recordAudit(auth.session!, "user_created", "user", `Created administrator account for ${user.email}.`, String(user._id), { role: user.role });
     return NextResponse.json({ id: user._id, name: user.name, email: user.email, role: user.role, status: user.status }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create user." }, { status: 400 });

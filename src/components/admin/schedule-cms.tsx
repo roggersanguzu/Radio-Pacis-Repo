@@ -7,6 +7,7 @@ type Entry = {
   title: string;
   category: string;
   presenter: string;
+  presenterImage: string;
   streamUrl: string;
   start: string;
   end: string;
@@ -18,6 +19,7 @@ const blank: Entry = {
   title: "",
   category: "Programme",
   presenter: "",
+  presenterImage: "",
   streamUrl: "",
   start: "08:00",
   end: "09:00",
@@ -26,6 +28,7 @@ const blank: Entry = {
 export function ScheduleCms() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [message, setMessage] = useState("");
+  const [uploading, setUploading] = useState<number | null>(null);
   const load = useCallback(async () => {
     const response = await fetch("/api/admin/schedule");
     const data = await response.json();
@@ -37,6 +40,7 @@ export function ScheduleCms() {
     return () => clearTimeout(task);
   }, [load]);
   async function save() {
+    if (!window.confirm(`Publish ${entries.length} schedule entries? This replaces the current public schedule.`)) return;
     const response = await fetch("/api/admin/schedule", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -47,6 +51,21 @@ export function ScheduleCms() {
       response.ok ? `${data.count} schedule entries published.` : data.error,
     );
     if (response.ok) void load();
+  }
+  async function uploadPresenter(index: number, file?: File) {
+    if (!file) return;
+    setUploading(index);
+    const form = new FormData();
+    form.set("file", file);
+    try {
+      const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Upload failed.");
+      change(index, "presenterImage", result.url);
+      setMessage("Presenter image uploaded. Publish the schedule to save it.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Presenter image upload failed.");
+    } finally { setUploading(null); }
   }
   function change(index: number, key: keyof Entry, value: string | boolean) {
     setEntries((items) =>
@@ -106,6 +125,11 @@ export function ScheduleCms() {
               }
               placeholder="Presenter"
             />
+            <label className="schedule-presenter-upload">
+              Presenter image
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading === index} onChange={event => void uploadPresenter(index, event.target.files?.[0])} />
+              {entry.presenterImage && <small>Image ready</small>}
+            </label>
             <input
               type="time"
               value={entry.start}
@@ -125,7 +149,7 @@ export function ScheduleCms() {
             />
             <button
               className="content-delete"
-              onClick={() => setEntries(entries.filter((_, i) => i !== index))}
+              onClick={() => { if (window.confirm(`Remove ${entry.title || "this programme"} from the draft schedule?`)) setEntries(entries.filter((_, i) => i !== index)); }}
             >
               Remove
             </button>

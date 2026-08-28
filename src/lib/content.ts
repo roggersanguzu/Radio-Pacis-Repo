@@ -207,7 +207,7 @@ export async function getSiteSettings() {
           ...(stored || {}),
           heroSlides:
             Array.isArray(storedSlides) && storedSlides.length
-              ? storedSlides.slice(0, 8)
+              ? storedSlides.slice(0, 10)
               : defaultHeroSlides,
         }),
       );

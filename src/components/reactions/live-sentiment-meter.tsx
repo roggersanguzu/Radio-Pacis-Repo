@@ -30,7 +30,7 @@ export function LiveSentimentMeter() {
   const recent = Object.values(stats.windowTotals || {}).reduce((sum, value) => sum + value, 0);
   return <main className="studio-meter">
     <header>
-      <div><Image className="studio-brand-mark" src="/brand/radio-pacis-favicon.png" alt="Radio Pacis" width={155} height={155} priority /><Link className="studio-back-button" href="/admin/overview">← Back to dashboard</Link><span><i /> Live studio intelligence</span><h1>Listener reaction meter</h1><p>Live reaction velocity plus a clear day-by-day record for the seven-day retention window.</p></div>
+      <div><div className="studio-brand-row"><Image className="studio-brand-mark" src="/brand/radio-pacis-favicon.png" alt="Radio Pacis" width={155} height={155} priority /><Link className="studio-back-button" href="/admin/overview">← Back to dashboard</Link></div><span><i /> Live studio intelligence</span><h1>Listener reaction meter</h1><p>Live reaction velocity plus a clear day-by-day record for the seven-day retention window.</p></div>
       <label>Station<select value={station} onChange={event => setStation(event.target.value)}>{["90.9 FM", "94.5 FM", "101.4 FM", "104.8 FM"].map(value => <option key={value}>{value}</option>)}</select></label>
     </header>
     <section className="sentiment-totals">{kinds.map(kind => <article style={{ "--meter-color": kind.color } as React.CSSProperties} key={kind.key}><span>{kind.emoji}</span><div><strong>{stats.totals[kind.key] || 0}</strong><small>{kind.label} · retained for 7 days</small></div></article>)}</section>

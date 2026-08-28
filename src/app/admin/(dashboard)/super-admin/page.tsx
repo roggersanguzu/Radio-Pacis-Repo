@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { AuditLogViewer } from "@/components/admin/audit-log-viewer";
 
 export const metadata = { title: "Super Admin Centre" };
 
@@ -19,5 +20,6 @@ export default async function SuperAdminPage() {
   return <main className="admin-main">
     <header className="admin-page-heading"><div><span>Restricted control plane</span><h1>Super Admin Centre</h1><p>Security, access, platform configuration, and operational governance.</p></div></header>
     <section className="super-admin-grid">{controls.map(([title, href, description]) => <Link href={href} key={href}><strong>{title}</strong><p>{description}</p><span>Open control →</span></Link>)}</section>
+    <AuditLogViewer />
   </main>;
 }
