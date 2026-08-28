@@ -1,35 +1,20 @@
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { connectDatabase } from "@/lib/mongodb";
-import { ListenerReaction, reactionKinds } from "@/models/ListenerReaction";
 import { normalizeReactionStation } from "@/lib/reaction-station";
-
-const cooldownMs = 60_000;
+import { ListenerReaction, reactionKinds } from "@/models/ListenerReaction";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { station?: string; showId?: string; reaction?: string; deviceToken?: string };
+    const body = await request.json() as { station?: string; reaction?: string };
     const station = normalizeReactionStation(body.station);
-    const showId = String(body.showId || "").slice(0, 80);
-    const token = String(body.deviceToken || "");
-    if (!station || !showId || token.length < 16 || token.length > 200 || !reactionKinds.includes(String(body.reaction) as typeof reactionKinds[number])) return NextResponse.json({ error: "Invalid reaction vote." }, { status: 400 });
-    const deviceTokenHash = createHash("sha256").update(token).digest("hex");
+    const reaction = String(body.reaction || "");
+    if (!station || !reactionKinds.includes(reaction as (typeof reactionKinds)[number])) return NextResponse.json({ error: "Choose a valid station and reaction." }, { status: 400 });
     await connectDatabase();
-    const now = Date.now();
-    const latest = await ListenerReaction.findOne({ station, deviceTokenHash, createdAt: { $gt: new Date(now - cooldownMs) } }).select({ createdAt: 1 }).sort({ createdAt: -1 }).lean();
-    if (latest) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((cooldownMs - (now - new Date(latest.createdAt).getTime())) / 1000));
-      return NextResponse.json({ error: "Please wait one minute before reacting again.", retryAfterSeconds }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } });
-    }
-    const sessionId = `${showId.slice(0, 60)}:${Math.floor(now / cooldownMs)}`;
-    try {
-      await ListenerReaction.create({ station, reaction: body.reaction, sessionId, deviceTokenHash, source: "http" });
-    } catch (error) {
-      if ((error as { code?: number }).code === 11000) return NextResponse.json({ error: "Please wait one minute before reacting again.", retryAfterSeconds: 60 }, { status: 429, headers: { "Retry-After": "60" } });
-      throw error;
-    }
-    return NextResponse.json({ ok: true, cooldownSeconds: 60 }, { status: 201 });
+    await ListenerReaction.create({ station, reaction, sessionId: randomUUID(), deviceTokenHash: randomUUID().replaceAll("-", ""), source: "http" });
+    return NextResponse.json({ ok: true, station }, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Reaction failed." }, { status: 503 });
+    console.error("Reaction vote failed", error);
+    return NextResponse.json({ error: "Reaction could not be recorded." }, { status: 503 });
   }
 }

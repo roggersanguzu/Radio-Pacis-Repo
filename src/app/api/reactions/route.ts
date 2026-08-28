@@ -3,23 +3,8 @@ import { connectDatabase } from "@/lib/mongodb";
 import { ListenerReaction, reactionKinds } from "@/models/ListenerReaction";
 import { normalizeReactionStation } from "@/lib/reaction-station";
 
-const limits = new Map<string, { count: number; reset: number }>();
-
 export async function POST(request: Request) {
   try {
-    const ip = (request.headers.get("x-forwarded-for") || "unknown").split(
-      ",",
-    )[0];
-    const now = Date.now();
-    const current = limits.get(ip);
-    if (current && current.reset > now && current.count >= 30)
-      return NextResponse.json({ error: "Please slow down." }, { status: 429 });
-    limits.set(
-      ip,
-      !current || current.reset <= now
-        ? { count: 1, reset: now + 60_000 }
-        : { ...current, count: current.count + 1 },
-    );
     const body = (await request.json()) as {
       station?: string;
       reaction?: string;
@@ -33,12 +18,7 @@ export async function POST(request: Request) {
     )
       return NextResponse.json({ error: "Invalid reaction." }, { status: 400 });
     await connectDatabase();
-    await ListenerReaction.create({
-      station,
-      reaction: body.reaction,
-      sessionId: String(body.sessionId || "anonymous").slice(0, 80),
-      source: "http",
-    });
+    await ListenerReaction.create({ station, reaction: body.reaction, sessionId: String(body.sessionId || crypto.randomUUID()).slice(0, 80), source: "http" });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
     return NextResponse.json(

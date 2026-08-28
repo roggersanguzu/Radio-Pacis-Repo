@@ -46,6 +46,10 @@ export function GlobalAudioPlayer({
     availableStations[0] ??
     fallbackStations[0];
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("radio-pacis-station-changed", { detail: { frequency: station.frequency } }));
+  }, [station.frequency]);
+
   const persist = useCallback(
     (wasPlaying: boolean) => {
       try {
