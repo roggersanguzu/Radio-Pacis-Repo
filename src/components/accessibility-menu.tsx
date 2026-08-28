@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, WheelchairIcon } from "./icons";
 
-type TextSize = "default" | "plus10" | "plus20" | "plus30" | "plus40" | "plus50";
+type TextSize =
+  | "default"
+  | "plus10"
+  | "plus20"
+  | "plus30"
+  | "plus40"
+  | "plus50";
 type Preferences = {
   text: TextSize;
   contrast: boolean;
@@ -38,18 +44,47 @@ function applyPreferences(preferences: Preferences) {
   const root = document.documentElement;
   root.setAttribute("data-a11y-text", preferences.text);
   Object.entries(dataAttributes).forEach(([key, attribute]) => {
-    if (preferences[key as keyof typeof dataAttributes]) root.setAttribute(attribute, "true");
+    if (preferences[key as keyof typeof dataAttributes])
+      root.setAttribute(attribute, "true");
     else root.removeAttribute(attribute);
   });
 }
 
-const options: Array<{ key: Exclude<keyof Preferences, "text">; label: string; description: string }> = [
-  { key: "contrast", label: "High contrast", description: "Sharper colours and clearer boundaries" },
-  { key: "font", label: "Dyslexia-friendly type", description: "Use a simple, highly legible sans-serif font" },
-  { key: "links", label: "Emphasise links", description: "Underline links in page content" },
-  { key: "spacing", label: "Text spacing", description: "Add room between letters, words and lines" },
-  { key: "focus", label: "Strong focus", description: "Make keyboard focus easier to follow" },
-  { key: "motion", label: "Reduce motion", description: "Limit animation and moving backgrounds" },
+const options: Array<{
+  key: Exclude<keyof Preferences, "text">;
+  label: string;
+  description: string;
+}> = [
+  {
+    key: "contrast",
+    label: "High contrast",
+    description: "Sharper colours and clearer boundaries",
+  },
+  {
+    key: "font",
+    label: "Dyslexia-friendly type",
+    description: "Use a simple, highly legible sans-serif font",
+  },
+  {
+    key: "links",
+    label: "Emphasise links",
+    description: "Underline links in page content",
+  },
+  {
+    key: "spacing",
+    label: "Text spacing",
+    description: "Add room between letters, words and lines",
+  },
+  {
+    key: "focus",
+    label: "Strong focus",
+    description: "Make keyboard focus easier to follow",
+  },
+  {
+    key: "motion",
+    label: "Reduce motion",
+    description: "Limit animation and moving backgrounds",
+  },
 ];
 
 export function AccessibilityMenu() {
@@ -61,7 +96,9 @@ export function AccessibilityMenu() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) || "{}") as Partial<Preferences>;
+        const stored = JSON.parse(
+          localStorage.getItem(storageKey) || "{}",
+        ) as Partial<Preferences>;
         const next = { ...defaults, ...stored };
         setPreferences(next);
         applyPreferences(next);
@@ -74,10 +111,14 @@ export function AccessibilityMenu() {
 
   useEffect(() => {
     function closeOnOutsideClick(event: PointerEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setOpen(false);
+      if (menuRef.current && !menuRef.current.contains(event.target as Node))
+        setOpen(false);
     }
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && menuRef.current?.querySelector(".accessibility-panel.is-open")) {
+      if (
+        event.key === "Escape" &&
+        menuRef.current?.querySelector(".accessibility-panel.is-open")
+      ) {
         setOpen(false);
         triggerRef.current?.focus();
       }
@@ -101,7 +142,9 @@ export function AccessibilityMenu() {
     window.requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
-  const adjusted = preferences.text !== "default" || Object.entries(preferences).some(([key, value]) => key !== "text" && value);
+  const adjusted =
+    preferences.text !== "default" ||
+    Object.entries(preferences).some(([key, value]) => key !== "text" && value);
 
   return (
     <div className="accessibility-menu" ref={menuRef}>
@@ -117,7 +160,9 @@ export function AccessibilityMenu() {
       >
         <WheelchairIcon />
         <b className="accessibility-trigger-label">Inclusion</b>
-        {adjusted && <span className="accessibility-adjusted-dot" aria-hidden="true" />}
+        {adjusted && (
+          <span className="accessibility-adjusted-dot" aria-hidden="true" />
+        )}
       </button>
 
       <section
@@ -128,19 +173,36 @@ export function AccessibilityMenu() {
         role="dialog"
       >
         <header>
-          <div className="accessibility-title-icon" aria-hidden="true"><WheelchairIcon /></div>
+          <div className="accessibility-title-icon" aria-hidden="true">
+            <WheelchairIcon />
+          </div>
           <div>
             <span>Inclusive listening</span>
             <h2 id="accessibility-title">Make Pacis yours</h2>
           </div>
-          <button type="button" onClick={closeAndRestoreFocus} aria-label="Close accessibility options"><CloseIcon /></button>
+          <button
+            type="button"
+            onClick={closeAndRestoreFocus}
+            aria-label="Close accessibility options"
+          >
+            <CloseIcon />
+          </button>
         </header>
 
         <div className="accessibility-panel-body">
           <fieldset className="accessibility-text-size">
             <legend>Text size</legend>
             <div>
-              {(["default", "plus10", "plus20", "plus30", "plus40", "plus50"] as TextSize[]).map((size, index) => (
+              {(
+                [
+                  "default",
+                  "plus10",
+                  "plus20",
+                  "plus30",
+                  "plus40",
+                  "plus50",
+                ] as TextSize[]
+              ).map((size, index) => (
                 <button
                   type="button"
                   className={preferences.text === size ? "active" : ""}
@@ -158,11 +220,19 @@ export function AccessibilityMenu() {
           <div className="accessibility-options">
             {options.map((option) => (
               <label key={option.key}>
-                <span><strong>{option.label}</strong><small>{option.description}</small></span>
+                <span>
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </span>
                 <input
                   type="checkbox"
                   checked={preferences[option.key]}
-                  onChange={() => save({ ...preferences, [option.key]: !preferences[option.key] })}
+                  onChange={() =>
+                    save({
+                      ...preferences,
+                      [option.key]: !preferences[option.key],
+                    })
+                  }
                 />
                 <i aria-hidden="true" />
               </label>
@@ -171,7 +241,13 @@ export function AccessibilityMenu() {
         </div>
 
         <footer>
-          <button type="button" onClick={() => save(defaults)} disabled={!adjusted}>Reset settings</button>
+          <button
+            type="button"
+            onClick={() => save(defaults)}
+            disabled={!adjusted}
+          >
+            Reset settings
+          </button>
           <span>Saved on this device</span>
         </footer>
       </section>
