@@ -28,7 +28,7 @@ export function LiveSentimentMeter() {
 
   const peak = Math.max(1, ...stats.series.flatMap(point => kinds.map(kind => Number(point[kind.key] || 0))));
   const recent = Object.values(stats.windowTotals || {}).reduce((sum, value) => sum + value, 0);
-  return <main className="studio-meter">
+  return <main className="studio-meter portal-meter">
     <header>
       <div><div className="studio-brand-row"><Image className="studio-brand-mark" src="/brand/radio-pacis-favicon.png" alt="Radio Pacis" width={155} height={155} priority /><Link className="studio-back-button" href="/admin/overview">← Back to dashboard</Link></div><span><i /> Live studio intelligence</span><h1>Listener reaction meter</h1><p>Live reaction velocity plus a clear day-by-day record for the seven-day retention window.</p></div>
       <label>Station<select value={station} onChange={event => setStation(event.target.value)}>{["90.9 FM", "94.5 FM", "101.4 FM", "104.8 FM"].map(value => <option key={value}>{value}</option>)}</select></label>

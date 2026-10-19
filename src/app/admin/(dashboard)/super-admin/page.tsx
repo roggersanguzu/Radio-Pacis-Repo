@@ -20,6 +20,6 @@ export default async function SuperAdminPage() {
   return <main className="admin-main">
     <header className="admin-page-heading"><div><span>Restricted control plane</span><h1>Super Admin Centre</h1><p>Security, access, platform configuration, and operational governance.</p></div></header>
     <section className="super-admin-grid">{controls.map(([title, href, description]) => <Link href={href} key={href}><strong>{title}</strong><p>{description}</p><span>Open control →</span></Link>)}</section>
-    <AuditLogViewer />
+    <div id="audit-trail"><AuditLogViewer /></div>
   </main>;
 }

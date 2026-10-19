@@ -14,6 +14,7 @@ const linkGroups: Array<{ label: string; icon: string; links: AdminLink[] }> = [
   { label: "Dashboard", icon: "⌂", links: [
     ["Overview & analytics", "/admin/overview", "▦", "any"],
     ["Super admin centre", "/admin/super-admin", "◆", "system.manage"],
+    ["Audit trail", "/admin/super-admin#audit-trail", "▤", "system.manage"],
   ] },
   { label: "Content & News", icon: "▤", links: [
     ["Content library", "/admin/content", "✎", "content.manage"],
