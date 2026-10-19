@@ -64,8 +64,7 @@ export function RichTextEditor({ name, initialValue = "" }: { name: string; init
     setLinkDialogOpen(true);
   }
 
-  function saveLink(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function applyLink() {
     const safeUrl = normalizeLink(linkUrl);
     if (!safeUrl) {
       setLinkError("Enter a valid web address, email link, or internal path.");
@@ -139,14 +138,14 @@ export function RichTextEditor({ name, initialValue = "" }: { name: string; init
       <textarea className="sr-only" name={name} value={value} readOnly tabIndex={-1} />
       {linkDialogOpen && (
         <div className="admin-rich-link-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setLinkDialogOpen(false); }}>
-          <form className="admin-rich-link-dialog" onSubmit={saveLink} aria-labelledby="rich-link-title">
+          <div className="admin-rich-link-dialog" role="dialog" aria-modal="true" aria-labelledby="rich-link-title">
             <h3 id="rich-link-title">Add a link</h3>
             <label htmlFor="rich-link-url">Web address</label>
-            <input id="rich-link-url" type="text" inputMode="url" autoFocus value={linkUrl} onChange={event => { setLinkUrl(event.target.value); setLinkError(""); }} placeholder="https://example.com or /internal-page" />
+            <input id="rich-link-url" type="text" inputMode="url" autoFocus value={linkUrl} onChange={event => { setLinkUrl(event.target.value); setLinkError(""); }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); applyLink(); } }} placeholder="https://example.com or /internal-page" />
             <small>Paste a URL or enter an internal path. A missing https:// will be added automatically.</small>
             {linkError && <p role="alert">{linkError}</p>}
-            <footer><button type="button" onClick={() => setLinkDialogOpen(false)}>Cancel</button><button type="submit">Apply link</button></footer>
-          </form>
+            <footer><button type="button" onClick={() => setLinkDialogOpen(false)}>Cancel</button><button type="button" onClick={applyLink}>Apply link</button></footer>
+          </div>
         </div>
       )}
       <footer><span>Rich text</span><small>Headings, emphasis, lists, quotations and secure hyperlinks are supported.</small></footer>

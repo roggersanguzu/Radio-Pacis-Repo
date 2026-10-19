@@ -19428,7 +19428,15 @@ fieldset {
 .admin-rich-link-dialog > p { color: #bd263b; font-size: .7rem; }
 .admin-rich-link-dialog > footer { margin-top: 20px; display: flex; justify-content: flex-end; gap: 9px; }
 .admin-rich-link-dialog > footer button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-weight: 750; cursor: pointer; }
-.admin-rich-link-dialog > footer button[type="submit"] { border-color: var(--admin-primary); background: var(--admin-primary); color: #fff; }
+.admin-rich-link-dialog > footer button:last-child { border-color: var(--admin-primary); background: var(--admin-primary); color: #fff; }
+.admin-app[data-admin-theme="light"] .admin-rich-editor-canvas { background: #fff; color: #182134; color-scheme: light; }
+.admin-app[data-admin-theme="dark"] .admin-rich-editor-canvas { background: #111a27; color: #f1f5fb; color-scheme: dark; }
+.admin-app[data-admin-theme="light"] .admin-rich-editor-canvas:empty::before { color: #737f91; }
+.admin-app[data-admin-theme="dark"] .admin-rich-editor-canvas:empty::before { color: #aab7c8; }
+.admin-app[data-admin-theme="light"] .admin-rich-editor-canvas a { color: #1458ad; }
+.admin-app[data-admin-theme="dark"] .admin-rich-editor-canvas a { color: #8dbbff; }
+.admin-app[data-admin-theme="dark"] .admin-rich-link-dialog { --paper: #182230; --surface: #111a27; --ink: #f1f5fb; --ink-soft: #aab7c8; --line: #334154; }
+.admin-app[data-admin-theme="light"] .admin-rich-link-dialog { --paper: #fff; --surface: #f6f7f9; --ink: #182134; --ink-soft: #637084; --line: #dce1e8; }
 .admin-rich-editor > footer { padding: 8px 12px; display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .62rem; }
 .admin-rich-editor > footer span { color: var(--admin-primary); font-weight: 900; text-transform: uppercase; }
 .admin-save-draft { border-color: color-mix(in srgb,var(--admin-primary) 40%,var(--line)) !important; }
