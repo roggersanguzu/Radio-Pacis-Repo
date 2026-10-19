@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "env": {
+    "CONTENT_STORAGE": "mysql"
+  },
   "crons": [
     {
       "path": "/api/cron/news-ingestion",
