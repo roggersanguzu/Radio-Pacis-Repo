@@ -35,7 +35,7 @@ const linkGroups: Array<{ label: string; icon: string; links: AdminLink[] }> = [
   { label: "Live Operations", icon: "◌", links: [
     ["Stations", "/admin/stations", "◉", "stations.manage"],
     ["Live meter", "/studio/live-meter", "◒", "media.manage"],
-    ["Enquiries", "/admin/inquiries", "✉", "community.manage"],
+    ["Cases & enquiries", "/admin/inquiries", "✉", "inquiries.manage"],
   ] },
   { label: "System Settings", icon: "⚙", links: [
     ["My account", "/admin/account", "●", "any"],

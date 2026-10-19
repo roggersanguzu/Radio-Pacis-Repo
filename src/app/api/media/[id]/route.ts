@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mysqlReadMedia } from "@/lib/mysql-media";
+import { MYSQL_MEDIA_CHUNK_BYTES, mysqlReadChunkedMediaInfo, mysqlReadMedia, mysqlReadMediaChunks } from "@/lib/mysql-media";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +19,35 @@ function rangeFor(header: string | null, size: number) {
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const chunked = await mysqlReadChunkedMediaInfo(id);
+    if (chunked) {
+      const range = rangeFor(request.headers.get("range"), chunked.bytes);
+      if (range === false) return new NextResponse(null, { status: 416, headers: { "Content-Range": `bytes */${chunked.bytes}`, "Accept-Ranges": "bytes" } });
+      const start = range?.start ?? 0;
+      const end = range?.end ?? chunked.bytes - 1;
+      const firstIndex = Math.floor(start / MYSQL_MEDIA_CHUNK_BYTES);
+      const lastIndex = Math.floor(end / MYSQL_MEDIA_CHUNK_BYTES);
+      const chunks = await mysqlReadMediaChunks(chunked.id, firstIndex, lastIndex);
+      if (chunks.length !== lastIndex - firstIndex + 1 || chunks.some((chunk, offset) => Number(chunk.chunk_index) !== firstIndex + offset)) return NextResponse.json({ error: "Media is incomplete." }, { status: 503 });
+      let offset = 0;
+      const stream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          try {
+            if (offset >= chunks.length) { controller.close(); return; }
+            const index = firstIndex + offset;
+            const data = chunks[offset].chunk_data;
+            const from = index === firstIndex ? start % MYSQL_MEDIA_CHUNK_BYTES : 0;
+            const to = index === lastIndex ? end % MYSQL_MEDIA_CHUNK_BYTES + 1 : data.length;
+            controller.enqueue(new Uint8Array(data.subarray(from, to)));
+            offset++;
+          } catch (error) { controller.error(error); }
+        },
+      });
+      const headers = new Headers({ "Content-Type": chunked.mimeType, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(chunked.filename || "media")}` });
+      if (chunked.etag) headers.set("ETag", `"${chunked.etag}"`);
+      if (range) headers.set("Content-Range", `bytes ${start}-${end}/${chunked.bytes}`);
+      return new Response(stream, { status: range ? 206 : 200, headers });
+    }
     const media = await mysqlReadMedia(id);
     if (!media) return NextResponse.json({ error: "Media not found." }, { status: 404 });
     const range = rangeFor(request.headers.get("range"), media.buffer.length);

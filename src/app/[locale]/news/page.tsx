@@ -6,7 +6,7 @@ import { newsItems } from "@/data/site";
 import { searchPublishedNews } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
-import { CloudinaryImage } from "@/components/cloudinary-image";
+import { NewsImagePreview } from "@/components/news-image-preview";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
 import { NewsSubnav } from "@/components/news-subnav";
 
@@ -109,20 +109,20 @@ export default async function NewsPage({ searchParams, params: routeParams }: { 
         {items.length
           ? <div className="article-grid">{items.map((item, index) => {
               const href = item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`;
-              return <Link className={`article-card archive-news-card ${item.image ? "has-image" : "text-only"}`} href={href} key={item._id || `${item.title}-${index}`} aria-label={`Read ${item.title}`}>
+              return <article className={`article-card archive-news-card ${item.image ? "has-image" : "text-only"}`} key={item._id || `${item.title}-${index}`}>
                 {item.image && <div className="article-visual archive-visual news-photo">
-                  <CloudinaryImage src={item.image} alt={item.title} fill sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" transformationWidth={1200} />
+                  <NewsImagePreview src={item.image} alt={item.title} />
                   <div className="editorial-orbit" aria-hidden="true"><i /><i /><b>{String((page - 1) * pageSize + index + 1).padStart(2, "0")}</b></div>
                   <span>{item.category}</span>
                 </div>}
                 {!item.image && <NewsFallbackVisual category={item.category} index={(page - 1) * pageSize + index} />}
                 <div>
                   <span>{item.date} · 4 min read</span>
-                  <h2>{item.title}</h2>
+                  <h2><Link href={href}>{item.title}</Link></h2>
                   <p>{item.excerpt}</p>
-                  <span className="text-link">Read story <ArrowRight /></span>
+                  <Link className="text-link" href={href}>Read story <ArrowRight /></Link>
                 </div>
-              </Link>;
+              </article>;
             })}</div>
           : <div className="news-empty"><span>0 results</span><h2>No stories match those filters.</h2><p>Try fewer words, a wider date range or browse the complete newsroom.</p><Link className="button button-primary" href={`/${locale}/news`}>View latest news</Link></div>}
 

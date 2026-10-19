@@ -15,7 +15,8 @@ export type Permission =
   | "content.manage"
   | "media.manage"
   | "commercial.manage"
-  | "community.manage";
+  | "community.manage"
+  | "inquiries.manage";
 
 export const roleLabels: Record<AdminRole | "admin" | "editor", string> = {
   super_admin: "Super Admin",
@@ -38,12 +39,13 @@ const rolePermissions: Record<AdminRole, readonly Permission[]> = {
     "media.manage",
     "commercial.manage",
     "community.manage",
+    "inquiries.manage",
   ],
-  station_admin: ["stations.manage", "users.manage"],
-  content_editor_lead: ["content.manage", "media.manage"],
-  media_broadcast_manager: ["media.manage", "stations.manage"],
-  commercial_ad_manager: ["commercial.manage", "licenses.manage"],
-  community_engagement_moderator: ["community.manage"],
+  station_admin: ["stations.manage", "users.manage", "inquiries.manage"],
+  content_editor_lead: ["content.manage", "media.manage", "inquiries.manage"],
+  media_broadcast_manager: ["media.manage", "stations.manage", "inquiries.manage"],
+  commercial_ad_manager: ["commercial.manage", "licenses.manage", "inquiries.manage"],
+  community_engagement_moderator: ["community.manage", "inquiries.manage"],
 };
 
 export function normalizeAdminRole(value: unknown): AdminRole | null {

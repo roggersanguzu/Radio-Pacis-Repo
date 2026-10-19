@@ -8,6 +8,8 @@ import { HeadphonesIcon, PauseIcon, PlayIcon } from "@/components/icons";
 
 type UploadResult = { url?: string; resourceType?: "image" | "audio"; error?: string };
 type RecorderStatus = "idle" | "recording" | "paused" | "ready" | "saving";
+const maxPodcastBytes = 40 * 1024 * 1024;
+const directUploadBytes = 4 * 1024 * 1024;
 
 const recordingTypes = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
 
@@ -38,6 +40,7 @@ export function MediaManager() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingUrlRef = useRef("");
   const recordingTooLarge = useRef(false);
+  const recordingBytes = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -54,7 +57,11 @@ export function MediaManager() {
     setUploadProgress(0);
     setResult({});
     try {
-      const data = await uploadWithProgress(new FormData(form), setUploadProgress);
+      const formData = new FormData(form);
+      const file = formData.get("file");
+      const data = file instanceof File && file.type.startsWith("audio/") && file.size > directUploadBytes
+        ? await uploadPodcastInChunks(file, setUploadProgress)
+        : await uploadWithProgress(formData, setUploadProgress);
       setResult({ url: data.url, resourceType: data.resourceType });
       form.reset();
       setSelectedFile("");
@@ -80,16 +87,17 @@ export function MediaManager() {
       const recorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream);
       recorderRef.current = recorder;
       chunksRef.current = [];
+      recordingBytes.current = 0;
       recordingTooLarge.current = false;
       recorder.ondataavailable = event => {
         if (!event.data.size || recordingTooLarge.current) return;
-        const currentSize = chunksRef.current.reduce((total, chunk) => total + chunk.size, 0);
-        if (currentSize + event.data.size > 4 * 1024 * 1024) {
+        if (recordingBytes.current + event.data.size > maxPodcastBytes) {
           recordingTooLarge.current = true;
-          setRecorderError("Recordings must be no larger than 4 MB for Vercel uploads. Please record a shorter clip.");
+          setRecorderError("Recordings must be no larger than 40 MB. Please record a shorter clip.");
           recorder.stop();
           return;
         }
+        recordingBytes.current += event.data.size;
         chunksRef.current.push(event.data);
       };
       recorder.onerror = () => setRecorderError("The recording was interrupted. Please try again.");
@@ -167,10 +175,14 @@ export function MediaManager() {
     const file = new File([recordingBlob], `radio-pacis-podcast-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${extension}`, { type: uploadType });
     const form = new FormData();
     form.set("file", file);
-    const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-    const data = await response.json();
-    setResult(response.ok ? { url: data.url, resourceType: "audio" } : { error: data.error });
-    setStatus("ready");
+    try {
+      const data = recordingBlob.size > directUploadBytes
+        ? await uploadPodcastInChunks(file, setUploadProgress)
+        : await uploadWithProgress(form, setUploadProgress);
+      setResult({ url: data.url, resourceType: "audio" });
+    } catch (error) {
+      setResult({ error: error instanceof Error ? error.message : "Upload failed." });
+    } finally { setStatus("ready"); }
   }
 
   async function copyPath() {
@@ -199,7 +211,7 @@ export function MediaManager() {
       </section>
       <section className="media-panel media-uploader">
         <header><b>02</b><div><span>Existing production</span><h2>Upload a podcast</h2><p>Bring in an episode from your phone, computer or recording studio.</p></div><span className="media-upload-symbol">↑</span></header>
-        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>{selectedFile || "Drop your episode here"}</strong><span>{selectedFile ? "Ready to upload" : "or tap to choose media"}</span><small>Maximum file size: 4 MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={event => { const file = event.target.files?.[0]; setResult(file && file.size > 4 * 1024 * 1024 ? { error: "Files must be no larger than 4 MB." } : {}); setSelectedFile(file && file.size <= 4 * 1024 * 1024 ? file.name : ""); if (file && file.size > 4 * 1024 * 1024) event.target.value = ""; }} required /></label>{(uploading || uploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div><span>{uploadProgress < 100 ? "Uploading media" : "Upload complete"}</span><strong>{uploadProgress}%</strong></div><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}<button className="admin-primary" disabled={uploading || Boolean(result.error)}>{uploading ? `Uploading… ${uploadProgress}%` : "Upload podcast or media"}</button></form>
+        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>{selectedFile || "Drop your episode here"}</strong><span>{selectedFile ? "Ready to upload" : "or tap to choose media"}</span><small>Podcasts: maximum 40 MB · Images: maximum 4 MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={event => { const file = event.target.files?.[0]; const limit = file?.type.startsWith("audio/") ? maxPodcastBytes : directUploadBytes; setResult(file && file.size > limit ? { error: file.type.startsWith("audio/") ? "Podcasts must be no larger than 40 MB." : "Images must be no larger than 4 MB." } : {}); setSelectedFile(file && file.size <= limit ? file.name : ""); if (file && file.size > limit) event.target.value = ""; }} required /></label>{(uploading || uploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div><span>{uploadProgress < 100 ? "Uploading media" : "Upload complete"}</span><strong>{uploadProgress}%</strong></div><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}<button className="admin-primary" disabled={uploading || Boolean(result.error)}>{uploading ? `Uploading… ${uploadProgress}%` : "Upload podcast or media"}</button></form>
         <div className="media-format-row"><span>MP3</span><span>M4A</span><span>OGG</span><span>WAV</span><span>WEBM</span><span>AAC</span><span>FLAC</span></div>
       </section>
     </div>
@@ -235,4 +247,35 @@ function uploadWithProgress(
       request.send(body);
     },
   );
+}
+
+async function uploadPodcastInChunks(file: File, onProgress: (progress: number) => void) {
+  if (file.size > maxPodcastBytes) throw new Error("Podcasts must be no larger than 40 MB.");
+  const startResponse = await fetch("/api/admin/upload/chunks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start", filename: file.name, mimeType: file.type, size: file.size }) });
+  const session = await startResponse.json();
+  if (!startResponse.ok) throw new Error(session.error || "Could not start the podcast upload.");
+  try {
+    let sent = 0;
+    for (let index = 0; index < session.totalChunks; index++) {
+      const part = file.slice(index * session.chunkSize, Math.min(file.size, (index + 1) * session.chunkSize), file.type);
+      const form = new FormData();
+      form.set("action", "chunk");
+      form.set("uploadId", session.uploadId);
+      form.set("index", String(index));
+      form.set("chunk", part, `${file.name}.part`);
+      const response = await fetch("/api/admin/upload/chunks", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `Could not upload audio part ${index + 1}.`);
+      sent += part.size;
+      onProgress(Math.round((sent / file.size) * 95));
+    }
+    const response = await fetch("/api/admin/upload/chunks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", uploadId: session.uploadId }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not finish the podcast upload.");
+    onProgress(100);
+    return result as { url: string; resourceType: "audio" };
+  } catch (error) {
+    await fetch("/api/admin/upload/chunks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "abort", uploadId: session.uploadId }) }).catch(() => undefined);
+    throw error;
+  }
 }

@@ -3044,6 +3044,107 @@ html[data-theme="dark"] .theme-moon {
 .story-image img {
   object-fit: cover;
 }
+.news-image-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.news-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.2, 1), filter 0.4s ease;
+}
+.news-image-preview > span {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(10, 18, 32, 0.72);
+  font-size: 1.45rem;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.news-image-preview:hover img,
+.news-image-preview:focus-visible img {
+  transform: scale(1.075);
+  filter: saturate(1.08) contrast(1.03);
+}
+.news-image-preview:hover > span,
+.news-image-preview:focus-visible > span {
+  opacity: 1;
+  transform: scale(1);
+}
+.story-image.news-image-preview {
+  position: relative;
+  inset: auto;
+  height: min(58vw, 520px);
+  margin-bottom: 45px;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+}
+.story-image.news-image-preview > span {
+  opacity: 1;
+  transform: none;
+}
+.news-image-lightbox {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 5vw, 64px);
+  background: rgba(5, 10, 20, 0.94);
+  cursor: zoom-out;
+}
+.news-image-lightbox figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(1200px, 100%);
+  height: min(88vh, 900px);
+  margin: 0;
+  gap: 12px;
+}
+.news-image-lightbox figure img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.news-image-lightbox figcaption {
+  color: white;
+  text-align: center;
+}
+.news-image-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 2rem;
+  cursor: pointer;
+}
 .story-body {
   position: relative;
   max-width: 800px;

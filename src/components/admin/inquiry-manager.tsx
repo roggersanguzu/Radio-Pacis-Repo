@@ -64,7 +64,7 @@ export function InquiryManager() {
       <div className="inquiry-list">
         {items.length === 0 ? (
           <div className="admin-empty">
-            No submissions yet, or MongoDB is not connected.
+            No cases or enquiries have been submitted yet.
           </div>
         ) : (
           items.map((item) => (

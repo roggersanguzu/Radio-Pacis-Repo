@@ -17,7 +17,7 @@ import {
 import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
 import { orderProgrammes } from "@/lib/programme-order";
-import { CloudinaryImage } from "@/components/cloudinary-image";
+import { NewsImagePreview } from "@/components/news-image-preview";
 import { PlatformIcon } from "@/components/platform-icon";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
 import { ReactionBar } from "@/components/reactions/reaction-bar";
@@ -457,20 +457,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
           <div className="news-grid">
             {latestNews.map((item, index) => (
-              <Link className={`news-card ${index === 0 ? "featured" : ""} ${item.image ? "has-image" : "text-only"}`} href={item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`} key={item.slug || item.title} aria-label={`Read ${item.title}`}>
+              <article className={`news-card ${index === 0 ? "featured" : ""} ${item.image ? "has-image" : "text-only"}`} key={item.slug || item.title}>
                 {item.image && <div className="news-visual news-photo">
-                  <CloudinaryImage src={item.image} alt={item.title} fill sizes="(max-width: 760px) 84vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" transformationWidth={1200} />
+                  <NewsImagePreview src={item.image} alt={item.title} />
                   <div className="editorial-orbit" aria-hidden="true"><i /><i /><b>{String(index + 1).padStart(2, "0")}</b></div>
                   <span className="news-category">{item.category}</span>
                 </div>}
                 {!item.image && <NewsFallbackVisual category={item.category} index={index} />}
-                <div className="news-copy">
+                <Link className="news-copy" href={item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`} aria-label={`Read ${item.title}`}>
                   <div><span>{item.date}</span><span>4 min read</span></div>
                   <h3>{item.title}</h3>
                   <p>{item.excerpt}</p>
                   <span className="card-arrow"><ArrowRight /></span>
-                </div>
-              </Link>
+                </Link>
+              </article>
             ))}
           </div>
         </div>

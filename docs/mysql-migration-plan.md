@@ -28,7 +28,7 @@ The database account must have remote MySQL access from the deployed app. The ph
 
 ## Upload limit on Vercel
 
-Vercel Functions have a 4.5 MB maximum request and response payload. Because media uploads pass through API functions, the app limits user/admin uploads to 4 MiB to leave room for multipart form overhead. This includes podcast uploads, voice reports, classified audio, and announcement audio. The database BLOB limit may be higher, but does not raise Vercel's HTTP limit. To accept larger files, the upload path must change to a supported direct-upload service or a host with a larger request limit; new MySQL metadata can still point to that external binary store. Existing Cloudinary asset URLs continue to work.
+Vercel Functions limit each request to about 4.5 MB. Podcast audio in the admin Media Studio can be up to 40 MiB because the browser uploads it as sequential 3 MiB chunks. The app stores those chunks in `media_upload_chunks` and streams them back for playback, including byte-range requests, without sending a 40 MiB request or response through one function invocation. Apply `npm run db:migrate-mysql-large-media` once to create the chunk tables and set `MYSQL_MEDIA_MAX_BYTES=41943040` in local `.env` and Vercel. Other audio submission forms and images remain limited to 4 MiB. Existing Cloudinary asset URLs continue to work.
 
 ## Database schema, migration, and verification
 
@@ -44,6 +44,7 @@ npm run db:verify-mysql-content
 npm run db:verify-mysql-content-write
 npm run db:verify-mysql-data-licensing-write
 npm run db:verify-mysql-media-write
+npm run db:migrate-mysql-large-media
 npm run lint
 npm run build
 ```

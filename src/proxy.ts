@@ -17,7 +17,7 @@ const permissionRoutes: Array<[string, Permission]> = [
   ["/admin/classifieds", "commercial.manage"],
   ["/admin/data-requests", "licenses.manage"],
   ["/admin/monetization-overview", "commercial.manage"],
-  ["/admin/inquiries", "community.manage"],
+  ["/admin/inquiries", "inquiries.manage"],
   ["/admin/reconnections", "community.manage"],
   ["/admin/diaspora", "community.manage"],
   ["/studio/live-meter", "media.manage"],
@@ -33,7 +33,7 @@ const permissionRoutes: Array<[string, Permission]> = [
   ["/api/admin/data-requests", "licenses.manage"],
   ["/api/admin/monetization-overview", "commercial.manage"],
   ["/api/admin/commercial-workflow", "commercial.manage"],
-  ["/api/admin/inquiries", "community.manage"],
+  ["/api/admin/inquiries", "inquiries.manage"],
   ["/api/admin/reconnections", "community.manage"],
   ["/api/admin/diaspora", "community.manage"],
 ];

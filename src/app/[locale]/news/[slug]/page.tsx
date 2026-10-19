@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { JsonLd } from "@/components/json-ld";
@@ -9,6 +8,7 @@ import sanitizeHtml from "sanitize-html";
 import { BackButton } from "@/components/ui/BackButton";
 import { isLocale } from "@/i18n/config";
 import { canonicalNewsroomCategory, NewsSubnav } from "@/components/news-subnav";
+import { NewsImagePreview } from "@/components/news-image-preview";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 function plainText(value: unknown) {
@@ -77,5 +77,5 @@ export default async function StoryPage({ params }: Props) {
   };
   const richContent = sanitizeHtml(String(item.metadata?.rawHtml || item.body || ""), { allowedTags: ["p","div","span","br","h2","h3","h4","h5","ul","ol","li","strong","em","b","i","blockquote","a","figure","figcaption","img","video","audio","source","iframe"], allowedAttributes: { a: ["href","target","rel"], img: ["src","alt","width","height","loading"], video: ["src","controls","poster"], audio: ["src","controls"], source: ["src","type"], iframe: ["src","title","allow","allowfullscreen","width","height"] }, allowedSchemes: ["http","https","mailto"], allowedIframeHostnames: ["www.youtube.com","youtube.com","www.radiopacis.org"], transformTags: { a: (_tagName, attribs) => ({ tagName: "a", attribs: { ...attribs, rel: "noopener noreferrer" } }) } });
   const excerpt = plainText(item.excerpt);
-  return <><JsonLd data={structuredData} /><PageHero eyebrow={plainText(item.category) || "News"} title={plainText(item.title)} description={`${date} · Radio Pacis Newsroom`} /><NewsSubnav locale={locale} activeCategory={canonicalNewsroomCategory(String(item.category || ""))} /><article className="content-section story-page"><div className="container"><BackButton label="Back to news" />{item.image && <div className="story-image"><Image src={item.image} alt={plainText(item.title)} fill priority sizes="(max-width: 900px) 100vw, 900px" /></div>}<div className="story-body">{excerpt && <p className="story-lead">{excerpt}</p>}{richContent ? <div className="story-rich" dangerouslySetInnerHTML={{ __html: richContent }} /> : <p>Article details are being prepared by the Radio Pacis Newsroom.</p>}</div></div></article></>;
+  return <><JsonLd data={structuredData} /><PageHero eyebrow={plainText(item.category) || "News"} title={plainText(item.title)} description={`${date} · Radio Pacis Newsroom`} /><NewsSubnav locale={locale} activeCategory={canonicalNewsroomCategory(String(item.category || ""))} /><article className="content-section story-page"><div className="container"><BackButton label="Back to news" />{item.image && <NewsImagePreview className="story-image" src={item.image} alt={plainText(item.title)} />}<div className="story-body">{excerpt && <p className="story-lead">{excerpt}</p>}{richContent ? <div className="story-rich" dangerouslySetInnerHTML={{ __html: richContent }} /> : <p>Article details are being prepared by the Radio Pacis Newsroom.</p>}</div></div></article></>;
 }
