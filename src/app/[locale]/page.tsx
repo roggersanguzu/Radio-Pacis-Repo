@@ -24,7 +24,7 @@ import { ReactionBar } from "@/components/reactions/reaction-bar";
 import { AdvertTrackingCard } from "@/components/advert-tracking-card";
 import { HomePodcastShelf } from "@/components/home-podcast-shelf";
 import type { PodcastEpisode } from "@/components/podcast-library";
-import { podcastArtwork, podcastPlainText, radioPacisArchiveEpisodes } from "@/lib/podcasts";
+import { independentArchiveEpisodes, podcastArtwork, podcastPlainText } from "@/lib/podcasts";
 
 export const metadata: Metadata = pageMetadata({
   title: "Radio Pacis Uganda | Listen Live and Read Northern Uganda News",
@@ -91,7 +91,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         audioUrl: item.metadata.audioUrl,
         series: item.metadata.series || "Radio Pacis Podcasts",
       })),
-    ...radioPacisArchiveEpisodes.map(item => ({ id: item.id, title: item.title, slug: item.slug, excerpt: item.description, image: item.image, category: item.category, date: item.publishedAt, audioUrl: item.audioUrl, series: item.series })),
+    ...independentArchiveEpisodes.map(item => ({ id: item.id, title: item.title, slug: item.slug, excerpt: item.description, image: item.image, category: item.category, date: item.publishedAt, audioUrl: item.audioUrl, series: item.series })),
   ];
   const databaseNews: HomeNewsCard[] = dynamicNews
     .slice(0, 6)
@@ -154,7 +154,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     .filter(
       (slide: HeroSlide) =>
         slide.enabled &&
-        /^(?:\/(?:media|uploads)\/|https:\/\/res\.cloudinary\.com\/).+/i.test(
+        /^(?:\/api\/media\/\d+|\/(?:media|uploads)\/|https:\/\/res\.cloudinary\.com\/).+/i.test(
           slide.image,
         ),
     )

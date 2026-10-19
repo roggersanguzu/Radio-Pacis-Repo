@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDatabase, isDatabaseConfigured } from "@/lib/mongodb";
 import { Subscriber } from "@/models/Subscriber";
+import { mysqlUpsertSubscriber } from "@/lib/mysql-interactions";
 
 export async function POST(request: Request) {
   try {
@@ -13,7 +14,8 @@ export async function POST(request: Request) {
         { error: "Enter a valid email address." },
         { status: 400 },
       );
-    if (isDatabaseConfigured()) {
+    if (process.env.CONTENT_STORAGE === "mysql") await mysqlUpsertSubscriber(normalized);
+    else if (isDatabaseConfigured()) {
       await connectDatabase();
       await Subscriber.findOneAndUpdate(
         { email: normalized },

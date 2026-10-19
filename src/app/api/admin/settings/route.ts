@@ -6,11 +6,13 @@ import { SiteSettings } from "@/models/SiteSettings";
 import { HeroAdvert } from "@/models/HeroAdvert";
 import { defaultHeroSlides, defaultSettings, type HeroSlide } from "@/lib/content";
 import { recordAudit } from "@/lib/audit";
+import { mysqlGetSettings, mysqlSaveSettings } from "@/lib/mysql-interactions";
+import { mysqlSyncHeroAdverts } from "@/lib/mysql-workflows";
 
 const cleanSlide = (slide: Record<string, unknown>, index: number): HeroSlide => {
   const image = String(slide.image || "").trim();
   const link = String(slide.link || "").trim();
-  if (!/^(?:\/(?:media|uploads)\/.+\.(?:jpe?g|png|webp|gif|avif)|https:\/\/res\.cloudinary\.com\/.+)$/i.test(image)) throw new Error(`Advert ${index + 1} must use an uploaded Media Studio image.`);
+  if (!/^(?:\/api\/media\/\d+|\/(?:media|uploads)\/.+\.(?:jpe?g|png|webp|gif|avif)|https:\/\/res\.cloudinary\.com\/.+)$/i.test(image)) throw new Error(`Advert ${index + 1} must use an uploaded Media Studio image.`);
   if (link && !/^(?:\/|#|https:\/\/)/i.test(link)) throw new Error(`Advert ${index + 1} has an invalid link.`);
   const requestedKind = String(slide.kind || "editorial");
   const kind: HeroSlide["kind"] = requestedKind === "text_ad" || requestedKind === "image_ad" ? requestedKind : "editorial";
@@ -20,6 +22,11 @@ const cleanSlide = (slide: Record<string, unknown>, index: number): HeroSlide =>
 export async function GET() {
   const auth = await requireApiSession(); if (auth.response) return auth.response;
   try {
+    if (process.env.CONTENT_STORAGE === "mysql") {
+      const stored = await mysqlGetSettings();
+      const slides = (stored as { heroSlides?: HeroSlide[] } | null)?.heroSlides;
+      return NextResponse.json({ ...defaultSettings, ...(stored || {}), heroSlides: Array.isArray(slides) && slides.length ? slides.slice(0, 10) : defaultHeroSlides });
+    }
     await connectDatabase();
     const stored = await SiteSettings.findOne({ key: "primary" }).lean();
     const slides = (stored as { heroSlides?: HeroSlide[] } | null)?.heroSlides;
@@ -30,13 +37,20 @@ export async function GET() {
 export async function PUT(request: Request) {
   const auth = await requireApiSession(); if (auth.response) return auth.response;
   try {
-    await connectDatabase();
     const body = await request.json();
     delete body._id; delete body.key;
     const incoming: Record<string, unknown>[] = Array.isArray(body.heroSlides) ? body.heroSlides : [];
     if (incoming.length > 10) throw new Error("The hero supports a maximum of ten slides.");
     const slides: HeroSlide[] = incoming.slice(0, 10).map(cleanSlide);
     body.heroSlides = slides;
+    if (process.env.CONTENT_STORAGE === "mysql") {
+      const settings = await mysqlSaveSettings(body);
+      await mysqlSyncHeroAdverts(slides as unknown as Array<Record<string, unknown>>, auth.session!.id);
+      await recordAudit(auth.session!, "settings_updated", "site_settings", `Updated site settings and published ${slides.length} hero slides.`, "primary", { heroSlides: slides.length });
+      for (const locale of ["en", "sw", "ar", "fr"]) revalidatePath(`/${locale}`);
+      return NextResponse.json({ ...defaultSettings, ...(settings || {}) });
+    }
+    await connectDatabase();
     const settings = await SiteSettings.findOneAndUpdate({ key: "primary" }, { ...body, key: "primary" }, { returnDocument: "after", upsert: true, runValidators: true });
     const adverts = slides.filter(slide => slide.kind === "image_ad" || slide.kind === "text_ad");
     const activeIds = adverts.filter(slide => slide.enabled).map(slide => slide.id);

@@ -1,7 +1,9 @@
 import { connectDatabase, isDatabaseConfigured } from "./mongodb";
 import { Content } from "@/models/Content";
+import { mysqlCountPublished, mysqlPublishedContent, mysqlPublishedSitemap, mysqlSearchPublishedNews, mysqlContentBySlug } from "@/lib/mysql-content";
 import { SiteSettings } from "@/models/SiteSettings";
 import { RadioStation } from "@/models/RadioStation";
+import { mysqlGetSettings, mysqlListStations } from "@/lib/mysql-interactions";
 import {
   stations as fallbackStations,
   type Station,
@@ -24,6 +26,12 @@ export type PublishedContent = {
   image: string;
   category: string;
   status: string;
+  featured?: boolean;
+  displayPlacement?: string;
+  startsAt?: string;
+  endsAt?: string;
+  presenter?: string;
+  streamUrl?: string;
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -222,6 +230,13 @@ export async function getSiteSettings() {
       return settings;
     }
   };
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const stored = await mysqlGetSettings();
+      const slides = Array.isArray(stored?.heroSlides) ? stored.heroSlides as HeroSlide[] : [];
+      return { ...defaultSettings, ...(stored || {}), heroSlides: slides.length ? slides.slice(0, 10) : defaultHeroSlides };
+    } catch (error) { console.error("MySQL site settings read failed", error instanceof Error ? error.message : error); return defaultSettings; }
+  }
   if (!isDatabaseConfigured()) return withCloudinaryBanners(defaultSettings);
   try {
     await connectDatabase();
@@ -253,6 +268,15 @@ export async function getPublishedContent(
     type === "news"
       ? staticNews().slice(skip, limit ? skip + limit : undefined)
       : [];
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const items = (await mysqlPublishedContent(type, limit, skip)).map((item) => localizeDocument(item, locale));
+      return type === "news" ? enforceUniqueNewsImages(items) : items;
+    } catch (error) {
+      console.error("MySQL content read failed", error instanceof Error ? error.message : error);
+      return fallback as unknown as PublishedContent[];
+    }
+  }
   if (!isDatabaseConfigured()) {
     const items = fallback.map((item) =>
       localizeDocument(item, locale),
@@ -375,6 +399,15 @@ export async function searchPublishedNews(
       categories,
     };
   };
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const result = await mysqlSearchPublishedNews({ ...options, page, limit });
+      return { ...result, items: enforceUniqueNewsImages(result.items.map((item) => localizeDocument(item, options.locale || defaultLocale))) };
+    } catch (error) {
+      console.error("MySQL news search failed", error instanceof Error ? error.message : error);
+      return fallbackSearch();
+    }
+  }
   if (!isDatabaseConfigured()) return fallbackSearch();
   try {
     await connectDatabase();
@@ -430,6 +463,10 @@ export async function searchPublishedNews(
 }
 
 export async function countPublishedContent(type: string) {
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try { return await mysqlCountPublished(type); }
+    catch (error) { console.error("MySQL content count failed", error instanceof Error ? error.message : error); return type === "news" ? staticNews().length : 0; }
+  }
   if (!isDatabaseConfigured()) return type === "news" ? staticNews().length : 0;
   try {
     await connectDatabase();
@@ -444,6 +481,15 @@ export async function getPublishedContentBySlug(
   locale: Locale = defaultLocale,
 ) {
   const fallback = staticNews().find((item) => item.slug === slug) || null;
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const stored = await mysqlContentBySlug(slug);
+      return stored ? localizeDocument(stored, locale) : fallback ? localizeDocument(fallback, locale) : null;
+    } catch (error) {
+      console.error("MySQL content lookup failed", error instanceof Error ? error.message : error);
+      return fallback;
+    }
+  }
   if (!isDatabaseConfigured())
     return fallback ? localizeDocument(fallback, locale) : null;
   try {
@@ -482,6 +528,10 @@ export async function getPublishedSitemapEntries(
           updatedAt,
         }))
       : [];
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try { return await mysqlPublishedSitemap(type); }
+    catch (error) { console.error("MySQL sitemap query failed", error instanceof Error ? error.message : error); return fallback; }
+  }
   if (!isDatabaseConfigured()) return fallback;
   try {
     await connectDatabase();
@@ -523,6 +573,12 @@ export async function getLiveStations(): Promise<Station[]> {
       return correctlyMappedStations;
     }
   };
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const items = await mysqlListStations(true);
+      return items.length ? items.map(withOfficialStationStream) : fallbackStations.map(withOfficialStationStream);
+    } catch (error) { console.error("MySQL station read failed", error instanceof Error ? error.message : error); return fallbackStations.map(withOfficialStationStream); }
+  }
   if (!isDatabaseConfigured()) return withCloudinaryLogos(fallbackStations);
   try {
     await connectDatabase();

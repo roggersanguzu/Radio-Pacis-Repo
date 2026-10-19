@@ -4,6 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { compare, hash } from "bcryptjs";
 import { connectDatabase } from "./mongodb";
 import { User } from "@/models/User";
+import { mysqlCreateUser, mysqlUpdateUser, mysqlUserByEmail } from "@/lib/mysql-users";
 import { normalizeAdminRole, type AdminRole } from "@/lib/rbac";
 
 const COOKIE_NAME = "rp_admin_session";
@@ -99,6 +100,19 @@ export async function authenticate(
 ): Promise<SessionUser> {
   const normalized = email.trim().toLowerCase();
   const emergencyAdmin = configuredSuperAdmin(normalized, password);
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    let user = await mysqlUserByEmail(normalized);
+    const bootstrapEmail = process.env.SUPER_ADMIN_EMAIL?.toLowerCase();
+    if (!user && emergencyAdmin && normalized === bootstrapEmail) {
+      user = await mysqlCreateUser({ name: process.env.SUPER_ADMIN_NAME || "Super Administrator", email: normalized, passwordHash: await hash(password, 12), role: "super_admin" });
+    }
+    if (!user || !(await compare(password, user.passwordHash))) throw new AuthenticationError("invalid_credentials");
+    if (user.status !== "active") throw new AuthenticationError("account_suspended");
+    const role = normalizeRole(user.role);
+    if (!role) throw new AuthenticationError("role_unassigned");
+    await mysqlUpdateUser(user._id, { role, lastLogin: new Date() });
+    return { id: user._id, name: user.name, email: user.email, role };
+  }
   try {
     await connectDatabase();
   } catch (error) {

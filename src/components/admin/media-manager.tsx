@@ -37,6 +37,7 @@ export function MediaManager() {
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingUrlRef = useRef("");
+  const recordingTooLarge = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -79,9 +80,27 @@ export function MediaManager() {
       const recorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream);
       recorderRef.current = recorder;
       chunksRef.current = [];
-      recorder.ondataavailable = event => { if (event.data.size) chunksRef.current.push(event.data); };
+      recordingTooLarge.current = false;
+      recorder.ondataavailable = event => {
+        if (!event.data.size || recordingTooLarge.current) return;
+        const currentSize = chunksRef.current.reduce((total, chunk) => total + chunk.size, 0);
+        if (currentSize + event.data.size > 4 * 1024 * 1024) {
+          recordingTooLarge.current = true;
+          setRecorderError("Recordings must be no larger than 4 MB for Vercel uploads. Please record a shorter clip.");
+          recorder.stop();
+          return;
+        }
+        chunksRef.current.push(event.data);
+      };
       recorder.onerror = () => setRecorderError("The recording was interrupted. Please try again.");
       recorder.onstop = () => {
+        if (recordingTooLarge.current) {
+          chunksRef.current = [];
+          setStatus("idle");
+          stream.getTracks().forEach(track => track.stop());
+          streamRef.current = null;
+          return;
+        }
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || supportedType || "audio/webm" });
         const url = URL.createObjectURL(blob);
         recordingUrlRef.current = url;
@@ -180,7 +199,7 @@ export function MediaManager() {
       </section>
       <section className="media-panel media-uploader">
         <header><b>02</b><div><span>Existing production</span><h2>Upload a podcast</h2><p>Bring in an episode from your phone, computer or recording studio.</p></div><span className="media-upload-symbol">↑</span></header>
-        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>{selectedFile || "Drop your episode here"}</strong><span>{selectedFile ? "Ready to upload" : "or tap to choose media"}</span><small>Maximum audio size: 80MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={event => setSelectedFile(event.target.files?.[0]?.name || "")} required /></label>{(uploading || uploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div><span>{uploadProgress < 100 ? "Uploading media" : "Upload complete"}</span><strong>{uploadProgress}%</strong></div><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}<button className="admin-primary" disabled={uploading}>{uploading ? `Uploading… ${uploadProgress}%` : "Upload podcast or media"}</button></form>
+        <form onSubmit={upload}><label><span className="upload-drop-icon">↑</span><strong>{selectedFile || "Drop your episode here"}</strong><span>{selectedFile ? "Ready to upload" : "or tap to choose media"}</span><small>Maximum file size: 4 MB</small><input name="file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/aac,audio/flac,image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={event => { const file = event.target.files?.[0]; setResult(file && file.size > 4 * 1024 * 1024 ? { error: "Files must be no larger than 4 MB." } : {}); setSelectedFile(file && file.size <= 4 * 1024 * 1024 ? file.name : ""); if (file && file.size > 4 * 1024 * 1024) event.target.value = ""; }} required /></label>{(uploading || uploadProgress > 0) && <div className="admin-upload-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div><span>{uploadProgress < 100 ? "Uploading media" : "Upload complete"}</span><strong>{uploadProgress}%</strong></div><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}<button className="admin-primary" disabled={uploading || Boolean(result.error)}>{uploading ? `Uploading… ${uploadProgress}%` : "Upload podcast or media"}</button></form>
         <div className="media-format-row"><span>MP3</span><span>M4A</span><span>OGG</span><span>WAV</span><span>WEBM</span><span>AAC</span><span>FLAC</span></div>
       </section>
     </div>

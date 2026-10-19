@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { connectDatabase } from "@/lib/mongodb";
 import { sendDataLicensingReceipt } from "@/lib/data-licensing-email";
 import { DataLicensingRequest, datasetDomains, datasetFormats, datasetLanguages, modelPurposes, organizationTypes } from "@/models/DataLicensingRequest";
+import { mysqlCreateDataRequest, mysqlDataRequestByCode, mysqlTrackingCodeExists, mysqlUpdateDataRequestReceipt } from "@/lib/mysql-workflows";
 
 export const runtime = "nodejs";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,7 +14,8 @@ async function generateTrackingCode() {
   const year = new Date().getUTCFullYear();
   for (let attempt = 0; attempt < 30; attempt++) {
     const code = `RP-DATA-${year}-${randomInt(0, 1000).toString().padStart(3, "0")}`;
-    if (!await DataLicensingRequest.exists({ trackingCode: code })) return code;
+    const exists = process.env.CONTENT_STORAGE === "mysql" ? await mysqlTrackingCodeExists("data_licensing_requests", code) : await DataLicensingRequest.exists({ trackingCode: code });
+    if (!exists) return code;
   }
   throw new Error("Unable to allocate a tracking code. Please retry.");
 }
@@ -34,19 +36,18 @@ export async function POST(request: Request) {
     if (!organizationName || !organizationTypes.includes(organizationType as typeof organizationTypes[number]) || !contactPerson || !emailPattern.test(professionalEmail) || !languages.length || !formats.length || !datasetDomains.includes(domain as typeof datasetDomains[number]) || !volume || !intendedPurposes.length || body.ethicsAgreed !== true) {
       return NextResponse.json({ error: "Complete every required field and accept the community data rights agreement." }, { status: 400 });
     }
-    await connectDatabase();
+    if (process.env.CONTENT_STORAGE !== "mysql") await connectDatabase();
     const trackingCode = await generateTrackingCode();
-    const item = await DataLicensingRequest.create({ organizationName, organizationType, contactPerson, professionalEmail, languages, formats, domain, volume, intendedPurposes, useCase, ethicsAgreed: true, status: "pending_review" });
+    const requestData = { trackingCode, organizationName, organizationType, contactPerson, professionalEmail, languages, formats, domain, volume, intendedPurposes, useCase, ethicsAgreed: true, status: "pending_review" };
+    const item = process.env.CONTENT_STORAGE === "mysql" ? await mysqlCreateDataRequest(requestData) : await DataLicensingRequest.create(requestData);
     let emailResult;
     try {
       emailResult = await sendDataLicensingReceipt({ to: professionalEmail, contactPerson, organizationName, trackingCode, languages, formats, volume, locale: allowedLocales.has(String(body.locale)) ? String(body.locale) : "en" });
     } catch (error) {
       emailResult = { status: "failed" as const, error: error instanceof Error ? error.message : "Receipt delivery failed" };
     }
-    item.receiptEmailStatus = emailResult.status;
-    item.receiptEmailId = emailResult.id || "";
-    item.receiptEmailError = (emailResult.error || "").slice(0, 500);
-    await item.save();
+    if (process.env.CONTENT_STORAGE === "mysql") await mysqlUpdateDataRequestReceipt(String((item as { _id?: string } | null)?._id || ""), { status: emailResult.status, id: emailResult.id || "", error: (emailResult.error || "").slice(0, 500) });
+    else { item.receiptEmailStatus = emailResult.status; item.receiptEmailId = emailResult.id || ""; item.receiptEmailError = (emailResult.error || "").slice(0, 500); await item.save(); }
     return NextResponse.json({ trackingCode, status: item.status, createdAt: item.createdAt, receiptEmailStatus: emailResult.status }, { status: 201 });
   } catch (error) {
     console.error("Data licensing request failed", error);
@@ -57,7 +58,6 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const code = new URL(request.url).searchParams.get("code")?.trim().toUpperCase() || "";
   if (!/^RP-DATA-\d{4}-\d{3}$/.test(code)) return NextResponse.json({ error: "Enter a valid RP-DATA tracking code." }, { status: 400 });
-  await connectDatabase();
-  const item = await DataLicensingRequest.findOne({ trackingCode: code }).select("trackingCode organizationName languages formats volume status quoteAmount quoteCurrency createdAt updatedAt").lean();
+  const item = process.env.CONTENT_STORAGE === "mysql" ? await mysqlDataRequestByCode(code) : (await connectDatabase(), await DataLicensingRequest.findOne({ trackingCode: code }).select("trackingCode organizationName languages formats volume status quoteAmount quoteCurrency createdAt updatedAt").lean());
   return item ? NextResponse.json(item) : NextResponse.json({ error: "No data request matches that tracking code." }, { status: 404 });
 }

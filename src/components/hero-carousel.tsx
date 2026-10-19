@@ -64,7 +64,6 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       setActive(index);
     }
   }
-
   return (
     <div
       className={`hero-carousel hero-slide-${current.kind || "editorial"}`}

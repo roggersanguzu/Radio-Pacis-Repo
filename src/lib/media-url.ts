@@ -29,6 +29,7 @@ export function isTrustedPodcastAudioUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
   const candidate = value.trim();
   if (localPodcastPath.test(candidate)) return true;
+  if (/^\/api\/media\/\d+$/.test(candidate)) return true;
   try {
     const url = new URL(candidate);
     return (

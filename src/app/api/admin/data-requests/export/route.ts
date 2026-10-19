@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
 import { connectDatabase } from "@/lib/mongodb";
 import { DataLicensingRequest } from "@/models/DataLicensingRequest";
+import { mysqlDataRequestById } from "@/lib/mysql-workflows";
 
 export const runtime = "nodejs";
 
@@ -11,8 +12,7 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
   if (auth.session!.role === "editor") return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const id = new URL(request.url).searchParams.get("id") || "";
-  await connectDatabase();
-  const item = await DataLicensingRequest.findById(id).lean();
+  const item = process.env.CONTENT_STORAGE === "mysql" ? await mysqlDataRequestById(id) : (await connectDatabase(), await DataLicensingRequest.findById(id).lean());
   if (!item) return NextResponse.json({ error: "Data request not found." }, { status: 404 });
   const manifest = {
     packageVersion: 1, trackingCode: item.trackingCode, organization: item.organizationName,

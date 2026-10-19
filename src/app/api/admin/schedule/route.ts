@@ -5,10 +5,12 @@ import { connectDatabase } from "@/lib/mongodb";
 import { ScheduleEntry } from "@/models/ScheduleEntry";
 import { scheduleDays } from "@/lib/schedule";
 import { recordAudit } from "@/lib/audit";
+import { mysqlReplaceSchedule, mysqlWeeklySchedule } from "@/lib/mysql-interactions";
 
 export async function GET() {
   const auth = await requireApiSession();
   if (auth.response) return auth.response;
+  if (process.env.CONTENT_STORAGE === "mysql") return NextResponse.json(await mysqlWeeklySchedule(false));
   await connectDatabase();
   return NextResponse.json(
     await ScheduleEntry.find()
@@ -62,10 +64,12 @@ export async function PUT(request: Request) {
         active: entry.active !== false,
       };
     });
-    await connectDatabase();
-    await ScheduleEntry.deleteMany({});
-    if (normalized.length)
-      await ScheduleEntry.insertMany(normalized, { ordered: false });
+    if (process.env.CONTENT_STORAGE === "mysql") await mysqlReplaceSchedule(normalized);
+    else {
+      await connectDatabase();
+      await ScheduleEntry.deleteMany({});
+      if (normalized.length) await ScheduleEntry.insertMany(normalized, { ordered: false });
+    }
     await recordAudit(
       auth.session!,
       "schedule_published",

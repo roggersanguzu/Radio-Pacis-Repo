@@ -5,6 +5,9 @@ import { configureCloudinary } from "@/lib/cloudinary";
 import { buildLocalizations } from "@/lib/translation";
 import { Content } from "@/models/Content";
 import { NewsArticle } from "@/models/NewsArticle";
+import { mysqlCreateContent, mysqlFindNewsContent, mysqlSlugExists, mysqlUpdateContent } from "@/lib/mysql-content";
+import { mysqlUpsertNewsArticle } from "@/lib/mysql-workflows";
+import { mysqlStoreMedia } from "@/lib/mysql-media";
 
 const DEFAULT_SOURCE = "https://www.radiopacis.org";
 
@@ -138,6 +141,20 @@ function plainText(value = "") {
 
 async function ingestImage(sourceUrl: string, wordpressId: number) {
   if (!sourceUrl) return "";
+  if (process.env.CONTENT_STORAGE === "mysql") {
+    try {
+      const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(15000), cache: "no-store", headers: { Accept: "image/avif,image/webp,image/png,image/jpeg,image/gif" } });
+      if (!response.ok) throw new Error(`Image fetch returned HTTP ${response.status}`);
+      const mimeType = (response.headers.get("content-type") || "").split(";", 1)[0].toLowerCase();
+      if (!new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]).has(mimeType)) throw new Error("The source did not return a supported image type.");
+      const buffer = Buffer.from(await response.arrayBuffer());
+      if (!buffer.length || buffer.length > 8 * 1024 * 1024) throw new Error("The source image exceeds the 8 MB MySQL media limit.");
+      return (await mysqlStoreMedia({ buffer, filename: `wordpress-${wordpressId}.${mimeType.split("/")[1]}`, mimeType, resourceType: "image", contexts: ["news-ingestion"] })).url;
+    } catch (error) {
+      console.warn("MySQL news image upload failed; skipping this article", sourceUrl, error instanceof Error ? error.message : error);
+      throw error;
+    }
+  }
   if (
     !process.env.CLOUDINARY_CLOUD_NAME ||
     !process.env.CLOUDINARY_API_KEY ||
@@ -210,7 +227,7 @@ export async function ingestLatestNews(
   const totalPages = usingRest
     ? Math.max(1, Number(response!.headers.get("x-wp-totalpages")) || 1)
     : 1;
-  await connectDatabase();
+  if (process.env.CONTENT_STORAGE !== "mysql") await connectDatabase();
   let created = 0;
   let updated = 0;
   let skipped = 0;
@@ -225,7 +242,7 @@ export async function ingestLatestNews(
           const title =
             plainText(post.title.rendered) ||
             `Radio Pacis News Update ${post.id}`;
-          const existing = (await Content.findOne({
+          const existing = (process.env.CONTENT_STORAGE === "mysql" ? await mysqlFindNewsContent(sourceUrl,sourceGuid,post.id,post.slug,title) : await Content.findOne({
             type: "news",
             $or: [
               { "metadata.sourceUrl": sourceUrl },
@@ -256,8 +273,7 @@ export async function ingestLatestNews(
             skipped++;
             return;
           }
-          const slugCollision =
-            !existing && (await Content.exists({ slug: post.slug }));
+          const slugCollision = !existing && (process.env.CONTENT_STORAGE === "mysql" ? await mysqlSlugExists(post.slug) : await Content.exists({ slug: post.slug }));
           const contentSlug = existing
             ? String(existing.slug || post.slug)
             : slugCollision
@@ -305,6 +321,11 @@ export async function ingestLatestNews(
               ingestionSource: usingRest ? "wordpress-rest" : "html-crawl",
             },
           };
+          if (process.env.CONTENT_STORAGE === "mysql") {
+            await mysqlUpsertNewsArticle({ sourceUrl, sourceGuid, sourceId: String(post.id), sourceModifiedAt, title, slug: post.slug, excerpt, body: rawBody, category, publishedAt: new Date(post.date_gmt || post.date), sourceImage, cloudinaryImage: image, localizations, ingestionMethod: usingRest ? "wordpress-rest" : "html-crawl" });
+            if (existing) await mysqlUpdateContent(String((existing as { _id?: string })._id), update);
+            else await mysqlCreateContent(update, "news-ingestion");
+          } else {
           await NewsArticle.findOneAndUpdate(
             { $or: [{ sourceUrl }, { title }] },
             {
@@ -333,6 +354,7 @@ export async function ingestLatestNews(
           } else {
             await Content.create(update);
             created++;
+          }
           }
         } catch (error) {
           failed++;

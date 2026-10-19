@@ -83,6 +83,12 @@ export const radioPacisArchiveEpisodes: PublicPodcastEpisode[] = [
   },
 ];
 
+// Keep the legacy catalogue available for later media recovery, but do not
+// publish players that still depend on the old Radio Pacis website origin.
+export const independentArchiveEpisodes = radioPacisArchiveEpisodes.filter(
+  (episode) => !new URL(episode.audioUrl).hostname.endsWith("radiopacis.org"),
+);
+
 export function podcastPlainText(value: unknown, maxLength = 220) {
   const decoded = String(value || "")
     .replace(/<[^>]+>/g, " ")

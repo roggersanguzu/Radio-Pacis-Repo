@@ -9,6 +9,33 @@ import { ScheduleEntry } from "@/models/ScheduleEntry";
 import { HeroAdvert } from "@/models/HeroAdvert";
 import { stations as fallbackStations } from "@/data/site";
 import latestNews from "../../latest-news.json";
+import { mysqlQuery } from "@/lib/mysql";
+import { mysqlListStations, mysqlWeeklySchedule } from "@/lib/mysql-interactions";
+import type { RowDataPacket } from "mysql2/promise";
+
+async function getMysqlAdminStats() {
+  const [counts, types, activity, recentContent, liveStations, advertMetrics, schedule] = await Promise.all([
+    mysqlQuery<RowDataPacket[]>("SELECT (SELECT COUNT(*) FROM contents WHERE status='published') AS published, (SELECT COUNT(*) FROM contents WHERE status='draft') AS drafts, (SELECT COUNT(*) FROM inquiries WHERE status='new') AS new_inquiries, (SELECT COUNT(*) FROM inquiries) AS total_inquiries, (SELECT COUNT(*) FROM media_assets) AS media, (SELECT COUNT(*) FROM radio_stations WHERE active=1) AS stations, (SELECT COUNT(*) FROM users WHERE status='active') AS users, (SELECT COUNT(*) FROM subscribers) AS subscribers, (SELECT COUNT(*) FROM schedule_entries WHERE active=1) AS schedule_entries"),
+    mysqlQuery<RowDataPacket[]>("SELECT type AS _id, COUNT(*) AS count FROM contents WHERE status='published' GROUP BY type ORDER BY count DESC"),
+    mysqlQuery<RowDataPacket[]>("SELECT DATE(DATE_ADD(created_at, INTERVAL 3 HOUR)) AS day, COUNT(*) AS count FROM contents WHERE created_at >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) GROUP BY day"),
+    mysqlQuery<RowDataPacket[]>("SELECT legacy_id AS _id, title, type, status, created_at AS createdAt FROM contents ORDER BY created_at DESC LIMIT 5"),
+    mysqlListStations(true),
+    mysqlQuery<RowDataPacket[]>("SELECT COUNT(*) AS uploaded, COALESCE(SUM(status='active'),0) AS active, COALESCE(SUM(impressions),0) AS impressions, COALESCE(SUM(clicks),0) AS clicks FROM hero_adverts"),
+    mysqlWeeklySchedule(true),
+  ]);
+  const row = counts[0] || {};
+  const activityMap = new Map(activity.map(item => [String(item.day).slice(0,10), Number(item.count)]));
+  const dailyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(Date.now() - (6-index)*86400000);
+    const key = new Intl.DateTimeFormat("en-CA", { timeZone:"Africa/Kampala" }).format(date);
+    return { date:key, label:date.toLocaleDateString("en-UG", { weekday:"short", timeZone:"Africa/Kampala" }), count:activityMap.get(key)||0 };
+  });
+  const nowParts = new Intl.DateTimeFormat("en-US", { timeZone:"Africa/Kampala",weekday:"long",hour:"2-digit",minute:"2-digit",hour12:false }).formatToParts(new Date());
+  const part=(type:string)=>nowParts.find(value=>value.type===type)?.value||"0";
+  const day=part("weekday"), nowMinutes=(Number(part("hour"))%24)*60+Number(part("minute"));
+  const onAir=liveStations.map(station=>{const show=schedule.find(entry=>entry.day===day&&entry.frequency===station.frequency&&(entry.endMinutes===0||entry.endMinutes<=entry.startMinutes?nowMinutes>=entry.startMinutes||nowMinutes<entry.endMinutes:nowMinutes>=entry.startMinutes&&nowMinutes<entry.endMinutes));return{frequency:station.frequency,location:station.location,title:show?.title||"Live programming",start:show?.start||"Now",accent:station.accent};});
+  return {published:Number(row.published||0),drafts:Number(row.drafts||0),newInquiries:Number(row.new_inquiries||0),totalInquiries:Number(row.total_inquiries||0),media:Number(row.media||0),stations:Number(row.stations||0),users:Number(row.users||0),subscribers:Number(row.subscribers||0),scheduleEntries:Number(row.schedule_entries||0),types,dailyActivity,recentContent,onAir,heroAdverts:advertMetrics[0]||{uploaded:0,active:0,impressions:0,clicks:0}};
+}
 
 async function getDatabaseAdminStats() {
   await connectDatabase();
@@ -180,6 +207,7 @@ function getOfflineAdminStats() {
 
 export async function getAdminStats() {
   try {
+    if (process.env.CONTENT_STORAGE === "mysql") return { ...(await getMysqlAdminStats()), databaseAvailable: true };
     return { ...(await getDatabaseAdminStats()), databaseAvailable: true };
   } catch {
     return getOfflineAdminStats();
