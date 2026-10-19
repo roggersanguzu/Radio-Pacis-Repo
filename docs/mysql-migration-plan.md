@@ -1,17 +1,17 @@
-# Optional MySQL migration and Vercel deployment
+# MySQL storage and Vercel deployment
 
 ## Runtime storage mode
 
-The default and currently selected mode is MongoDB with Cloudinary media. Keep `CONTENT_STORAGE=mongodb` (or omit the variable) in local `.env` and Vercel's Development, Preview, and Production settings to keep MongoDB as the primary database and Cloudinary as the upload provider. MySQL conversion code remains available but is opt-in; only set `CONTENT_STORAGE=mysql` when deliberately staging or cutting over to MySQL.
+MySQL is the selected storage mode for new application data and uploads when `CONTENT_STORAGE=mysql` is set. The API routes and repositories include MySQL-backed paths; older files and content remain readable from their existing URLs or imported database rows. Set the variable in local `.env` and in Vercel Development, Preview, and Production. If it is omitted or set to `mongodb`, the legacy MongoDB and Cloudinary paths remain active.
 
-Optional MySQL storage is implemented through parameterized `mysql2/promise` queries and a shared connection pool in `src/lib/mysql.ts`. If enabling that mode on Vercel, configure a modest `DB_CONNECTION_LIMIT` (start at 1) to avoid opening excessive connections during concurrent function instances. The database must accept TLS as required by its provider and allow the Vercel app's outbound connections. Do not enable broad remote access just to make a connection succeed.
+MySQL storage is implemented through parameterized `mysql2/promise` queries and a shared connection pool in `src/lib/mysql.ts`. If enabling that mode on Vercel, configure a modest `DB_CONNECTION_LIMIT` (start at 1) to avoid opening excessive connections during concurrent function instances. The database must accept TLS as required by its provider and allow the Vercel app's outbound connections. Do not enable broad remote access just to make a connection succeed.
 
 ## Environment variables
 
 Keep real credentials only in ignored local `.env` and Vercel Project Settings → Environment Variables. Use values from the database host's Database Management and Remote MySQL pages or hosting support:
 
 ```dotenv
-CONTENT_STORAGE=mongodb
+CONTENT_STORAGE=mysql
 DB_HOST=<MySQL application hostname>
 DB_PORT=3306
 DB_USER=<database user with access to this database>
@@ -52,7 +52,7 @@ Rollback-only write checks clean up their test rows. The HTTP media check also r
 
 ## Vercel deployment
 
-The project is a standard Next.js application and uses the built-in Vercel Next.js support. No Cloudflare adapter, Worker configuration, Hyperdrive binding, or Wrangler command is required. `vercel.json` schedules protected news ingestion daily at 04:00 UTC; set `CRON_SECRET` in Vercel so the platform can authorize it. Deploy by connecting the repository in Vercel or using the Vercel CLI after authenticating locally. Set MongoDB and Cloudinary secrets before deployment, create Preview and Production deployments, then verify MongoDB connectivity, authentication/roles, content CRUD, workflows, comments, search, media uploads/playback, the scheduled job, and external email/push integrations. Set `CONTENT_STORAGE=mysql` and add its `DB_*` values only if intentionally choosing the optional MySQL mode. This repository does not perform a Vercel login or deployment.
+The project is a standard Next.js application and uses the built-in Vercel Next.js support. No Cloudflare adapter, Worker configuration, Hyperdrive binding, or Wrangler command is required. `vercel.json` schedules protected news ingestion daily at 04:00 UTC; set `CRON_SECRET` in Vercel so the platform can authorize it. Deploy by connecting the repository in Vercel or using the Vercel CLI after authenticating locally. Set `CONTENT_STORAGE=mysql` and all required `DB_*` secrets in Vercel Development, Preview, and Production before deployment. Also configure `SESSION_SECRET` and any enabled email, push, or scheduled-job integrations. Verify MySQL connectivity, authentication/roles, content CRUD, workflows, comments, search, media uploads/playback, and scheduled jobs on each deployment. Keep MongoDB and Cloudinary credentials available only for rollback and older media access. This repository does not perform a Vercel login or deployment.
 
 Vercel Hobby is restricted to personal, non-commercial projects; this radio platform should use a plan whose terms permit its operation. Review current plan pricing and usage in Vercel before deployment. The MySQL host's remote-access policy and upload-size limit are separate from the Vercel plan.
 
