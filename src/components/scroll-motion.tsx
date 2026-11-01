@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 const revealSelector = [
   ".news-card",
-  ".show-card",
   ".article-card",
   ".programme-card",
   ".staff-card",
@@ -15,7 +14,6 @@ const revealSelector = [
   ".support-grid article",
   ".section-heading",
   ".programme-toolbar",
-  ".platform-card",
 ].join(",");
 
 export function ScrollMotion() {

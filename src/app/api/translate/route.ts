@@ -19,7 +19,7 @@ async function translateWithOpenRouter(strings: string[], locale: Exclude<Locale
     body: JSON.stringify({
       model: "openai/gpt-4o-mini",
       temperature: 0,
-      max_tokens: 320,
+      max_tokens: 4096,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -67,9 +67,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unsupported locale" }, { status: 400 });
     }
 
-    const strings = (body.strings || []).slice(0, 5).map(value => String(value).trim().slice(0, 350));
+    if (!Array.isArray(body.strings) || body.strings.length > 5 || body.strings.some(value => typeof value !== "string" || value.length > 10000)) {
+      return NextResponse.json({ error: "Invalid translation batch" }, { status: 400 });
+    }
+    const strings = body.strings.map(value => value.trim());
     if (body.locale === "en") return NextResponse.json({ translations: strings });
-    if (!strings.length || strings.join("").length > 2_000) {
+    if (!strings.length || strings.join("").length > 12_000) {
       return NextResponse.json({ error: "Invalid translation batch" }, { status: 400 });
     }
 

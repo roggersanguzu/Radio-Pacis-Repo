@@ -70,7 +70,7 @@ export default async function NewsPage({ searchParams, params: routeParams }: { 
   const items: NewsCardItem[] = result.items.length
     ? result.items.map((item: { _id: string; slug: string; title: string; category: string; excerpt: string; image?: string; publishedAt?: string; createdAt: string }) => ({
         ...item,
-        date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "long", year: "numeric" }),
+        date: new Date(item.publishedAt || item.createdAt).toLocaleDateString(locale === "en" ? "en-UG" : locale, { day: "numeric", month: "long", year: "numeric" }),
       }))
     : searching
       ? []

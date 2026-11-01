@@ -49,6 +49,10 @@ export function Footer({ settings, stations }: { settings: typeof defaultSetting
 
   return <>
     <footer className={styles.footer}>
+      <div className={`container ${styles.invitation}`}>
+        <div><span>Rooted in Northern Uganda. Connected to you.</span><h2>Home is always<br /><em>within listening distance.</em></h2></div>
+        <Link href={`${href("/")}#listen-live`}>Listen to Radio Pacis <span aria-hidden="true">↗</span></Link>
+      </div>
       <div className={`container ${styles.grid}`}>
         <section className={styles.identity} aria-labelledby="footer-radio-pacis">
           <span className={styles.logo}><Image src="/brand/radio-pacis-favicon.png" alt="Radio Pacis station logo" width={72} height={72}/></span>
@@ -65,7 +69,7 @@ export function Footer({ settings, stations }: { settings: typeof defaultSetting
         <section className={`${styles.column} ${styles.contact}`} aria-labelledby="footer-contact"><h2 id="footer-contact">{t.footer.contact}</h2><ul><li><MapPinIcon/><span>Arua HQ, Northern Uganda</span></li><li><PhoneIcon/><a href={`tel:${settings.contactPhone.replace(/\s/g, "")}`}>{settings.contactPhone}</a></li><li><MailIcon/><a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></li></ul><div className={styles.newsletter}><span>The Pacis Briefing</span><h3>News from home, wherever you are.</h3><NewsletterForm/></div></section>
       </div>
 
-      <div className={styles.utility}><div className={`container ${styles.utilityInner}`}><p>© 2026 Radio Pacis. All rights reserved.</p><nav aria-label="Legal and administration"><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>Terms</Link><button type="button" onClick={() => setIsAdminModalOpen(true)}>Admin Login</button></nav></div></div>
+      <div className={styles.utility}><div className={`container ${styles.utilityInner}`}><p>© {new Date().getFullYear()} Radio Pacis. All rights reserved.</p><nav aria-label="Legal and administration"><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>Terms</Link><button type="button" onClick={() => setIsAdminModalOpen(true)}>Admin Login</button></nav></div></div>
     </footer>
 
     {isAdminModalOpen && <div className="admin-login-modal" role="dialog" aria-modal="true" aria-label="Radio Pacis administrator sign in" onMouseDown={event => { if (event.target === event.currentTarget) setIsAdminModalOpen(false); }}><button className="admin-login-modal-close" type="button" onClick={() => setIsAdminModalOpen(false)} aria-label="Close administrator sign in">×</button><AdminLoginForm/></div>}

@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Application storage
+
+MySQL is the active storage backend (`CONTENT_STORAGE=mysql`). Use the existing MySQL repositories and parameterized queries for all new features, content, accounts, schedules, and uploads. Do not introduce new MongoDB storage paths. Keep referenced legacy migration and rollback code unless its removal is explicitly part of the task. Never commit database credentials.

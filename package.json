@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test:interface": "node --test scripts/test-interface-regressions.mjs",
     "db:bootstrap": "node scripts/bootstrap-admin.mjs",
     "db:import": "node scripts/import-radio-pacis.mjs",
     "db:schedule": "node scripts/seed-official-schedule.mjs",

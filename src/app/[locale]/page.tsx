@@ -16,7 +16,8 @@ import {
 } from "@/lib/content";
 import { absoluteUrl, defaultDescription, pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
-import { orderProgrammes } from "@/lib/programme-order";
+import { HomeFeaturedProgrammes } from "@/components/home-featured-programmes";
+import { getWeeklySchedule } from "@/lib/schedule";
 import { NewsImagePreview } from "@/components/news-image-preview";
 import { PlatformIcon } from "@/components/platform-icon";
 import { NewsFallbackVisual } from "@/components/news-fallback-visual";
@@ -58,24 +59,17 @@ type HomeNewsCard = {
   image?: string;
 };
 
-function platformGroup(number: string) {
-  if (["01", "02", "03", "04"].includes(number)) return "group-broadcast";
-  if (["05", "06", "07", "16"].includes(number)) return "group-audio";
-  if (["08", "09", "10", "18"].includes(number)) return "group-engagement";
-  if (["11", "12", "17"].includes(number)) return "group-editorial";
-  return "group-business";
-}
-
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const requestedLocale = (await params).locale;
   const locale = isLocale(requestedLocale) ? requestedLocale : "en";
-  const [settings, stations, dynamicNews, dynamicProgrammes, dynamicPodcasts] =
+  const [settings, stations, dynamicNews, dynamicProgrammes, dynamicPodcasts, weeklySchedule] =
     await Promise.all([
       getSiteSettings(),
       getLiveStations(),
       getPublishedContent("news", 6, 0, locale),
       getPublishedContent("programme", 60, 0, locale),
       getPublishedContent("podcast", 8, 0, locale),
+      getWeeklySchedule(locale),
     ]);
   const homePodcasts: PodcastEpisode[] = [
     ...dynamicPodcasts
@@ -115,7 +109,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           item.excerpt ||
           "Read the latest update from the Radio Pacis newsroom.",
         date: new Date(item.publishedAt || item.createdAt).toLocaleDateString(
-          "en-UG",
+          locale === "en" ? "en-UG" : locale,
           { day: "numeric", month: "long", year: "numeric" },
         ),
       }),
@@ -126,30 +120,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     0,
     6,
   );
-  const featuredShows: {
-    title: string;
-    category: string;
-    station: string;
-    time: string;
-    image: string;
-  }[] = dynamicProgrammes.length
-    ? orderProgrammes(dynamicProgrammes)
-        .slice(0, 4)
-        .map(
-          (item: {
-            title: string;
-            category?: string;
-            image?: string;
-            metadata?: { station?: string; time?: string };
-          }) => ({
-            title: item.title,
-            category: item.category || "Programme",
-            station: item.metadata?.station || "Radio Pacis",
-            time: item.metadata?.time || "View schedule",
-            image: item.image || "/brand/radio-pacis-favicon.png",
-          }),
-        )
-    : orderProgrammes(programmes).slice(0, 4);
   const enabledHeroSlides = settings.heroSlides
     .filter(
       (slide: HeroSlide) =>
@@ -465,7 +435,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </div>}
                 {!item.image && <NewsFallbackVisual category={item.category} index={index} />}
                 <Link className="news-copy" href={item.slug ? `/${locale}/news/${item.slug}` : `/${locale}/news`} aria-label={`Read ${item.title}`}>
-                  <div><span>{item.date}</span><span>4 min read</span></div>
+                  <div><span>{item.date}</span><span>{item.category}</span></div>
                   <h3>{item.title}</h3>
                   <p>{item.excerpt}</p>
                   <span className="card-arrow"><ArrowRight /></span>
@@ -507,44 +477,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="section platform-section" id="digital-platform">
+      <section className="section community-gateway" id="digital-platform">
         <div className="container">
-          <div className="section-heading split-heading compact-heading">
-            <div>
-              <span className="eyebrow">Your complete radio platform</span>
-              <h2>More ways to listen,<br /><em>connect and participate.</em></h2>
-            </div>
-            <p className="heading-note">Explore 20 working entry points across the public website and secure station operations.</p>
+          <div className="section-heading split-heading">
+            <div><span className="eyebrow">Closer to your community</span><h2>A place for every voice.<br /><em>Make yourself at home.</em></h2></div>
+            <p className="heading-note">Your station, beyond the airwaves. Find a programme you love, share what matters or help local voices travel further.</p>
           </div>
-          <div className="platform-grid">
-            {[
-              ["Live streaming", "Listen now", "#listen-live", "01"],
-              ["Multi-station radio", "Four regional signals", "#listen-live", "02"],
-              ["Weekly scheduling", "Plan your listening", "/programmes/schedule", "03"],
-              ["Programme directory", "Browse every show", "/programmes", "04"],
-              ["Podcast management", "Audio on demand", "/programmes/podcasts", "05"],
-              ["Podcasts & on demand", "Replay missed stories", "/programmes/podcasts", "06"],
-              ["Presenter profiles", "Meet the voices", "/staff#on-air", "07"],
-              ["Citizen voice reporter", "Send a newsroom tip", "/contact#voice-reporter", "08"],
-              ["Voice submissions", "Send your contribution", "/contact?topic=voice_submission", "09"],
-              ["Call queue access", "Reach the studio line", "/contact#studio-lines", "10"],
-              ["Breaking news", "Latest local updates", "/news", "11"],
-              ["Newsroom publishing", "Secure editorial tools", "/admin/content", "12"],
-              ["Event promotion", "Share an event", "/contact?topic=event", "13"],
-              ["Advertising", "Request a media kit", "/support#advertise", "14"],
-              ["Sponsor partnerships", "Build a campaign", "/support#partner", "15"],
-              ["Media library", "Manage station assets", "/admin/media", "16"],
-              ["Mobile web app", "Install from your browser", "/#install-app", "17"],
-              ["Listener enquiries", "Join the conversation", "/contact", "18"],
-              ["Audience overview", "Secure station insights", "/admin", "19"],
-              ["Super admin centre", "Manage operations", "/admin/login", "20"],
-            ].map(([title, description, href, number]) => (
-              <Link className={`platform-card ${platformGroup(number)}`} href={href} key={number}>
-                <PlatformIcon number={number} />
-                <div><h3>{title}</h3><p>{description}</p></div>
-                <ArrowRight />
-              </Link>
-            ))}
+          <div className="community-gateway-grid">
+            <article className="gateway-listen">
+              <Image src="/media/home/pacis-studio-wide.jpg" alt="Inside the Radio Pacis broadcast studio" fill sizes="(max-width: 800px) 100vw, 50vw" />
+              <div className="gateway-content"><span className="eyebrow light">Always close to home</span><h3>Your day.<br />Your soundtrack.</h3><p>Four local stations. Familiar voices. Stories and conversations that keep us connected.</p><Link className="button button-light" href={`/${locale}#listen-live`}><PlayIcon /> Listen live</Link><Link className="gateway-secondary" href={`/${locale}/programmes/schedule`}>Explore the weekly schedule <ArrowRight /></Link></div>
+            </article>
+            <article className="gateway-voice"><PlatformIcon number="08" /><span className="eyebrow">Start a conversation</span><h3>Big stories begin<br />with your voice.</h3><p>Tell our newsroom what is happening near you. Send a tip, share an event or reach the studio.</p><Link className="text-link" href={`/${locale}/contact#voice-reporter`}>Share your story <ArrowRight /></Link></article>
+            <article className="gateway-replay"><HeadphonesIcon /><div><span className="eyebrow">On your own time</span><h3>Good listening stays with you.</h3><p>Catch up on interviews, community conversations and favourite programmes.</p><Link className="text-link" href={`/${locale}/programmes/podcasts`}>Find your next listen <ArrowRight /></Link></div></article>
+            <article className="gateway-support"><div><span className="eyebrow">Grow something good</span><h3>Local roots. Lasting impact.</h3><p>Support independent community radio or connect your business with our listeners.</p></div><Link className="text-link" href={`/${locale}/support`}>Partner with Radio Pacis <ArrowRight /></Link></article>
           </div>
         </div>
       </section>
@@ -559,44 +505,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="section shows-section">
-        <div className="container">
-          <div className="section-heading split-heading">
-            <div>
-              <span className="eyebrow">Made for you</span>
-              <h2>
-                Find your next
-                <br />
-                <em>favourite show.</em>
-              </h2>
-            </div>
-            <Link className="text-link" href="/programmes">
-              Explore programmes
-              <ArrowRight />
-            </Link>
-          </div>
-          <div className="shows-grid">
-            {featuredShows.map((show, index) => (
-              <Link className={`show-card show-card-${index + 1}`} href="/programmes" key={`${show.title}-${show.station}-${index}`} aria-label={`Explore ${show.title}`}>
-                <div className={`show-image show-artwork show-tone-${index + 1}`} aria-hidden="true">
-                  <div className="show-artwork-orbit"><i /><i /><i /></div>
-                  <div className="show-artwork-signal"><i /><i /><i /><i /><i /></div>
-                  <strong>{String(index + 1).padStart(2, "0")}</strong>
-                  <span className="show-station">{show.station}</span>
-                  <span className="show-play">
-                    <PlayIcon />
-                  </span>
-                </div>
-                <div className="show-copy">
-                  <span>{show.category}</span>
-                  <h3>{show.title}</h3>
-                  <p>{show.time}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeFeaturedProgrammes programmes={dynamicProgrammes.length ? dynamicProgrammes : programmes} schedule={weeklySchedule} locale={locale} />
 
       <section className="community-cta">
         <div className="community-pattern" />

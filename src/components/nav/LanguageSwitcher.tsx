@@ -9,12 +9,12 @@ export function LanguageSwitcher() {
     if (next === locale) return;
     const segments = pathname.split("/");
     segments[1] = next;
-    const destination = segments.join("/") || `/${next}`;
+    const destination = `${segments.join("/") || `/${next}`}${window.location.search}${window.location.hash}`;
     document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
     try { localStorage.setItem("NEXT_LOCALE", next); } catch {}
     // A document navigation guarantees that server-rendered content, metadata,
     // direction and all client providers start in the newly selected locale.
-    window.location.assign(destination);
+    window.location.assign(new URL(destination, window.location.origin).href);
   }
   return <label className="language-switcher"><span className="language-current" aria-hidden="true"><b>{options[locale].flag}</b><span>{options[locale].name}</span></span><span className="sr-only">{dictionary.nav.language}</span><select value={locale} onChange={event => { const code = event.target.value; if (locales.includes(code as Locale)) change(code as Locale); }} aria-label={dictionary.nav.language}>{locales.map(code => <option key={code} value={code}>{options[code].name}</option>)}</select></label>;
 }

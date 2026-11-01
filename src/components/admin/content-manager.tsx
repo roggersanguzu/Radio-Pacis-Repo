@@ -73,14 +73,17 @@ export function ContentManager({
     const params = new URLSearchParams({ page: String(page), limit: "40" });
     if (query) params.set("search", query);
     if (typeFilter) params.set("type", typeFilter);
-    const response = await fetch(`/api/admin/content?${params}`);
-    const data = await response.json();
-    if (response.ok) {
-      setItems(data.items);
-      setPages(data.pagination.pages);
-      setTotal(data.pagination.total);
-    } else setMessage(data.error);
-    setLoading(false);
+    try {
+      const response = await fetch(`/api/admin/content?${params}`);
+      const data = await response.json();
+      if (response.ok) {
+        setItems(data.items);
+        setPages(data.pagination.pages);
+        setTotal(data.pagination.total);
+      } else setMessage(data.error);
+    } catch {
+      setMessage("The content library could not be loaded. Check your connection and try again.");
+    } finally { setLoading(false); }
   }, [page, query, typeFilter]);
 
   useEffect(() => {
@@ -177,18 +180,32 @@ export function ContentManager({
   }
 
   async function update(id: string, changes: Record<string, unknown>) {
-    const response = await fetch(`/api/admin/content/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(changes),
-    });
-    if (response.ok) void load();
+    try {
+      const response = await fetch(`/api/admin/content/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "The content could not be updated.");
+      }
+      setMessage("Content updated successfully.");
+      void load();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "The update was interrupted. Please try again."); }
   }
 
   async function remove(id: string) {
     if (!confirm("Delete this content permanently?")) return;
-    await fetch(`/api/admin/content/${id}`, { method: "DELETE" });
-    void load();
+    try {
+      const response = await fetch(`/api/admin/content/${id}`, { method: "DELETE" });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "The content could not be deleted.");
+      }
+      setMessage("Content deleted successfully.");
+      void load();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "The deletion was interrupted. Please try again."); }
   }
 
   const isPodcast = editorType === "podcast";

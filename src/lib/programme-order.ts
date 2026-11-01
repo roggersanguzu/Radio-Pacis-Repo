@@ -5,11 +5,23 @@ const featuredProgrammeOrder = [
   "Kura Kwaru",
 ] as const;
 
-function programmeKey(value: string) {
+export function programmeKey(value: string) {
   return value
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
     .toLocaleLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+}
+
+export function uniqueProgrammes<T extends { title: string }>(items: T[]) {
+  const seen = new Set<string>();
+  return items.filter(item => {
+    const key = programmeKey(item.title);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 const featuredRanks = new Map(
